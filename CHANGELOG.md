@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0
+
+- Interfejs w całości po polsku (ok. 380 fraz; silniki obliczeniowe nietknięte).
+- Nowy motyw AMOLED: czysta czerń, bursztynowy akcent, cele dotykowe 44 px,
+  przewijany pasek zakładek, obsługa safe-area — ten sam arkusz działa
+  na telefonie i na desktopie.
+- Nowa zakładka **Wsad**: identyfikacja wielu plików naraz z eksportem CSV
+  oraz wsadowe operacje (immo, SVRL, głęboki bieg jałowy, turbo choo,
+  masa powietrza, usunięcie weryfikacji startowej) z pobraniem wyniku jako ZIP.
+  Odpowiednik komend `index` i `batch` z CLI. Zapis ZIP własny, bez zależności.
+- Edytor map: skalowanie wartości osi i komórek o procent (`scaleAxis`
+  był w silniku, ale nie miał interfejsu).
+- Nowe narzędzie **Kąt wtrysku (SOI)** — mapy udostępniane przez `soiMaps`,
+  wcześniej nieosiągalne z UI.
+- Kontrola przed wgraniem daje teraz jednoznaczny werdykt
+  (GOTOWY DO WGRANIA / NIE WGRYWAJ) wraz z powodem.
+- Poprawna polska odmiana liczebników w komunikatach.
+- Kopiowanie dziennika operacji do schowka.
+
 ## 0.1.0
 
 First public release.

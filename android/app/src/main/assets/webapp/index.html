@@ -1,158 +1,294 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>EDC15P Web</title>
 <style>
+  /* ── EDC15P Web · motyw AMOLED ──────────────────────────────────────────
+     Czysta czerń (#000) wygasza piksele na OLED. Powierzchnie rozjaśniają
+     się stopniowo, akcent bursztynowy niesie wszystkie akcje. */
   :root{
-    --bg:#0e0b0c; --panel:#191416; --panel2:#221a1c; --line:#382a2d; --line2:#281e21;
-    --fg:#f2e9ea; --dim:#a89497; --accent:#3fb950; --blue:#e5484d; --warn:#d29922; --bad:#f85149;
+    --bg:#000; --s1:#0a0a0c; --s2:#111115; --s3:#17171d;
+    --line:#24242c; --line2:#1a1a20;
+    --fg:#f5f5f7; --fg2:#c8c8d0; --dim:#8b8b96;
+    --acc:#ffa31a; --acc-dim:#6b4405; --on-acc:#120c00;
+    --ok:#34d399; --warn:#fbbf24; --bad:#fb7185; --info:#60a5fa;
+    --r:14px; --r-s:10px;
+    --tap:44px;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    --pad:clamp(12px,3vw,20px);
   }
   *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(1100px 500px at 50% -15%,#2a1719 0%,var(--bg) 60%);
-       color:var(--fg);font:14.5px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
-  header{max-width:1320px;margin:0 auto;padding:22px 18px 0}
-  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  h1{font-size:21px;margin:0;letter-spacing:-.01em}
-  h1 span{color:var(--accent)}
-  .sub{color:var(--dim);font-size:12.5px}
-  .topbar{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
-  .tabs{max-width:1320px;margin:14px auto 0;padding:0 18px;display:flex;gap:6px;flex-wrap:wrap}
-  .tab{padding:8px 16px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none;
-       color:var(--dim);cursor:pointer;font-weight:600;font-size:13.5px;background:transparent}
-  .tab:hover{color:var(--fg)}
-  .tab.on{background:var(--panel);border-color:var(--line);color:var(--fg)}
-  main{max-width:1320px;margin:0 auto;padding:0 18px 50px}
-  .view{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:16px 18px}
-  .view.on{display:block}
-  h2{font-size:12.5px;margin:0 0 10px;letter-spacing:.08em;text-transform:uppercase;color:#c9b3b6}
-  .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);min-height:100dvh;
+    font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-tap-highlight-color:transparent;
+  }
+  ::selection{background:var(--acc);color:var(--on-acc)}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+
+  /* ── nagłówek ─────────────────────────────────────────────────────── */
+  header{
+    position:sticky;top:0;z-index:40;background:rgba(0,0,0,.86);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line2);
+  }
+  .brand{
+    max-width:1320px;margin:0 auto;padding:12px var(--pad);
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  h1{font-size:18px;margin:0;letter-spacing:-.02em;font-weight:700;white-space:nowrap}
+  h1 span{color:var(--acc)}
+  .sub{color:var(--dim);font-size:12.5px;line-height:1.35}
+  .brand>.sub{flex:1 1 220px;min-width:0}
+  .topbar{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+
+  /* ── zakładki: przewijalny pasek ──────────────────────────────────── */
+  .tabs{
+    max-width:1320px;margin:0 auto;padding:0 var(--pad) 10px;
+    display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;padding:9px 15px;border-radius:999px;border:1px solid var(--line);
+    color:var(--fg2);cursor:pointer;font-weight:600;font-size:13.5px;background:var(--s1);
+    white-space:nowrap;transition:background .14s,color .14s,border-color .14s;
+  }
+  .tab:hover:not(.on){background:var(--s3);color:var(--fg)}
+  .tab.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+
+  /* ── treść ────────────────────────────────────────────────────────── */
+  main{max-width:1320px;margin:0 auto;padding:4px var(--pad) 56px}
+  .view{display:none}
+  .view.on{display:block;animation:fade .18s ease-out}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  h2{
+    font-size:11.5px;margin:0 0 10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--dim);font-weight:700;
+  }
+  .card{
+    background:var(--s1);border:1px solid var(--line);border-radius:var(--r);
+    padding:16px;margin:12px 0;
+  }
+  .card h2:first-child{margin-top:0}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .spacer{flex:1}
   .hidden{display:none !important}
-  button{font:inherit;font-weight:600;border-radius:9px;border:1px solid var(--line);padding:8px 14px;
-         background:#282023;color:var(--fg);cursor:pointer;transition:.12s;font-size:13.5px}
-  button:hover:not(:disabled){background:#3a2c30}
-  button:disabled{opacity:.42;cursor:not-allowed}
-  button.primary{background:linear-gradient(180deg,#e5484d,#c93c43);border-color:#e5484d}
-  button.blue{background:linear-gradient(180deg,#e5484d,#c93c43);border-color:#e5484d}
+
+  /* ── przyciski ────────────────────────────────────────────────────── */
+  button{
+    font:inherit;font-weight:600;font-size:14px;border-radius:var(--r-s);
+    border:1px solid var(--line);padding:0 16px;min-height:var(--tap);
+    background:var(--s2);color:var(--fg);cursor:pointer;
+    transition:background .14s,border-color .14s,opacity .14s;
+  }
+  button:hover:not(:disabled){background:var(--s3);border-color:#32323c}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  button.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+  button.primary:hover:not(:disabled){background:#ffb340;border-color:#ffb340}
+  button.blue{background:#13243d;border-color:#1e3a60;color:#cfe3ff}
+  button.blue:hover:not(:disabled){background:#172d4b;border-color:#28507f}
   button.ghost{background:transparent}
-  button.small{padding:4px 10px;font-size:12.5px}
-  input[type=text],input[type=search],select{font:inherit;background:#130f10;color:var(--fg);border:1px solid var(--line);
-        border-radius:8px;padding:7px 10px;font-size:13.5px}
-  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
-  .tag.ok{background:rgba(63,185,80,.12);color:#56d364;border-color:rgba(63,185,80,.35)}
-  .tag.warn{background:rgba(210,153,34,.12);color:#e3b341;border-color:rgba(210,153,34,.35)}
-  .tag.bad{background:rgba(248,81,73,.12);color:#ff7b72;border-color:rgba(248,81,73,.35)}
-  .tag.info{background:rgba(229,72,77,.12);color:#ff9ba0;border-color:rgba(229,72,77,.35)}
+  button.ghost:hover:not(:disabled){background:var(--s2)}
+  button.small{min-height:32px;padding:0 11px;font-size:12.5px;border-radius:8px}
+
+  /* ── pola ─────────────────────────────────────────────────────────── */
+  input[type=text],input[type=search],input[type=number],select{
+    font:inherit;font-size:14px;background:var(--s2);color:var(--fg);
+    border:1px solid var(--line);border-radius:var(--r-s);
+    padding:0 12px;min-height:var(--tap);max-width:100%;
+  }
+  select{
+    appearance:none;padding-right:34px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+    background-position:calc(100% - 17px) center,calc(100% - 12px) center;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  input:focus,select:focus{border-color:var(--acc);outline:none}
+  input::placeholder{color:var(--dim)}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin:0}
+  label{cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+
+  /* ── plakietki ────────────────────────────────────────────────────── */
+  .tag{
+    display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;
+    font-size:11.5px;font-weight:700;border:1px solid var(--line);
+    letter-spacing:.02em;white-space:nowrap;
+  }
+  .tag.ok{background:rgba(52,211,153,.12);color:var(--ok);border-color:rgba(52,211,153,.32)}
+  .tag.warn{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.32)}
+  .tag.bad{background:rgba(251,113,133,.12);color:var(--bad);border-color:rgba(251,113,133,.32)}
+  .tag.info{background:rgba(96,165,250,.12);color:var(--info);border-color:rgba(96,165,250,.32)}
   .tag.dim{color:var(--dim)}
-  #drop{border:1.5px dashed #4a3336;text-align:center;padding:44px 20px;cursor:pointer;border-radius:12px}
-  #drop:hover,#drop.over{border-color:var(--blue);background:#1a1215}
-  #drop b{color:var(--blue)}
-  .kv{display:grid;grid-template-columns:200px 1fr;gap:5px 14px;font-size:13.5px}
-  .kv dt{color:var(--dim)} .kv dd{margin:0;font-family:ui-monospace,Consolas,monospace}
-  .big{font-size:19px;font-family:ui-monospace,Consolas,monospace}
-  /* maps */
-  .maps{display:grid;grid-template-columns:420px 1fr;gap:14px;min-height:520px}
-  @media(max-width:1000px){.maps{grid-template-columns:1fr}}
-  .maplist{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:640px;background:#140f10}
-  .maprow{padding:7px 10px;border-bottom:1px solid var(--line2);cursor:pointer;font-size:12.5px}
-  .maprow:hover{background:#151d29}
-  .maprow.on{background:#2a1a1d;box-shadow:inset 2px 0 0 var(--blue)}
+  .tag:empty{display:none}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+    background:var(--s2);border:1px solid var(--line);font-size:12.5px;color:var(--fg2);
+  }
+
+  /* ── strefa upuszczania ───────────────────────────────────────────── */
+  #drop{
+    border:1.5px dashed #33333d;text-align:center;padding:clamp(28px,7vw,52px) 20px;
+    cursor:pointer;border-radius:var(--r);background:var(--s1);
+    transition:border-color .14s,background .14s;
+  }
+  #drop:hover,#drop.over{border-color:var(--acc);background:#0f0b04}
+  #drop b{color:var(--acc);font-size:16px}
+
+  /* ── pary klucz/wartość ───────────────────────────────────────────── */
+  .kv{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:7px 16px;font-size:14px}
+  .kv dt{color:var(--dim)}
+  .kv dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;word-break:break-word}
+  @media(max-width:560px){
+    .kv{grid-template-columns:1fr;gap:2px}
+    .kv dt{margin-top:9px;font-size:12.5px}
+  }
+  .big{font-size:clamp(18px,4.5vw,22px);font-family:var(--mono);letter-spacing:-.01em}
+
+  /* ── mapy ─────────────────────────────────────────────────────────── */
+  .maps{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:14px;min-height:520px}
+  @media(max-width:1000px){.maps{grid-template-columns:1fr;min-height:0}}
+  .maplist{
+    border:1px solid var(--line);border-radius:var(--r);overflow:auto;
+    max-height:min(640px,60dvh);background:var(--s1);
+  }
+  .maprow{padding:10px 13px;border-bottom:1px solid var(--line2);cursor:pointer;font-size:13px}
+  .maprow:last-child{border-bottom:none}
+  .maprow:hover{background:var(--s2)}
+  .maprow.on{background:var(--s3);box-shadow:inset 3px 0 0 var(--acc)}
   .maprow .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .maprow .m{color:var(--dim);font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
-  .editor{border:1px solid var(--line);border-radius:10px;padding:12px;background:#140f10;overflow:auto}
-  table.grid{border-collapse:collapse;font-family:ui-monospace,Consolas,monospace;font-size:12px}
-  table.grid th,table.grid td{border:1px solid var(--line2);padding:2px 5px;text-align:right;min-width:64px}
-  table.grid th{background:#1c1517;color:#c9b3b6;font-weight:600;position:sticky;top:0}
-  table.grid th.corner{background:#160f11}
-  table.grid input{width:66px;background:transparent;border:none;color:var(--fg);text-align:right;
-        font:inherit;font-family:ui-monospace,Consolas,monospace;padding:1px 2px;outline:none}
-  table.grid input:focus{background:#2a1e21;border-radius:3px}
-  table.grid input.changed{color:#e3b341}
-  table.grid th input.axisin{width:58px;background:transparent;border:none;border-bottom:1px dashed #5a4145;
-        color:#c9b3b6;text-align:right;font:inherit;font-family:ui-monospace,Consolas,monospace;padding:1px 2px;outline:none}
-  table.grid th input.axisin:focus{background:#2a1e21;border-bottom-color:var(--blue);color:var(--fg)}
-  .legend{color:var(--dim);font-size:12px}
-  .note{border-left:3px solid var(--blue);background:rgba(229,72,77,.08);padding:9px 12px;border-radius:7px;font-size:13px;margin:10px 0;color:#f0b8bb}
-  .warnbox{border-left:3px solid var(--warn);background:rgba(210,153,34,.07);padding:9px 12px;border-radius:7px;font-size:13px;margin:10px 0;color:#e3d3a8}
-  .badbox{border-left:3px solid var(--bad);background:rgba(248,81,73,.07);padding:9px 12px;border-radius:7px;font-size:13px;margin:10px 0;color:#ffb3ae}
-  table.plain{border-collapse:collapse;width:100%;font-size:12.8px}
-  table.plain th{text-align:left;color:var(--dim);padding:5px 8px;border-bottom:1px solid var(--line);font-weight:600}
-  table.plain td{padding:5px 8px;border-bottom:1px solid var(--line2)}
-  table.plain tr.on{background:#2a1a1d}
-  table.plain td.mono{font-family:ui-monospace,Consolas,monospace}
-  #log{background:#0b0809;border:1px solid var(--line);border-radius:9px;padding:8px 10px;height:120px;overflow:auto;
-       font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#a9b7c9;white-space:pre-wrap}
-  #log .ok{color:#56d364} #log .err{color:#ff7b72} #log .hi{color:#ff9ba0}
-  footer{max-width:1320px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-size:12px}
-  .dtcstate{font-size:11px}
-  .dtcstate.en{color:#56d364}.dtcstate.dis{color:#e3b341}.dtcstate.other{color:#ff7b72}
-  .scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+  .maprow .m{color:var(--dim);font-family:var(--mono);font-size:11.5px}
+  .editor{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--s1);overflow:auto}
+
+  /* ── siatka edytora ───────────────────────────────────────────────── */
+  table.grid{border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+  table.grid th,table.grid td{border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);padding:4px 7px;text-align:right;min-width:64px}
+  table.grid th{background:var(--s3);color:var(--fg2);font-weight:600;position:sticky;top:0;z-index:2}
+  table.grid th.corner{background:var(--s2);left:0;z-index:3}
+  table.grid input{
+    width:66px;background:transparent;border:none;color:var(--fg);text-align:right;
+    font:inherit;font-family:var(--mono);padding:2px 3px;outline:none;min-height:0;border-radius:4px;
+  }
+  table.grid input:focus{background:var(--acc-dim);color:#fff}
+  table.grid input.changed{color:var(--acc);font-weight:700}
+  table.grid th input.axisin{
+    width:58px;background:transparent;border:none;border-bottom:1px dashed #45454f;
+    color:var(--fg2);text-align:right;font:inherit;font-family:var(--mono);
+    padding:2px 3px;outline:none;min-height:0;border-radius:0;
+  }
+  table.grid th input.axisin:focus{background:var(--acc-dim);border-bottom-color:var(--acc);color:#fff}
+
+  /* ── komunikaty ───────────────────────────────────────────────────── */
+  .legend{color:var(--dim);font-size:12.5px}
+  .note,.warnbox,.badbox{padding:11px 14px;border-radius:var(--r-s);font-size:13.5px;margin:10px 0;border-left:3px solid}
+  .note{border-color:var(--info);background:rgba(96,165,250,.07);color:#c5dcfb}
+  .warnbox{border-color:var(--warn);background:rgba(251,191,36,.07);color:#f0dcae}
+  .badbox{border-color:var(--bad);background:rgba(251,113,133,.07);color:#ffc3cb}
+
+  /* ── tabele proste ────────────────────────────────────────────────── */
+  table.plain{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.plain th{
+    text-align:left;color:var(--dim);padding:9px 10px;border-bottom:1px solid var(--line);
+    font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+    position:sticky;top:0;background:var(--s1);z-index:1;
+  }
+  table.plain td{padding:9px 10px;border-bottom:1px solid var(--line2)}
+  table.plain tbody tr:hover{background:var(--s2)}
+  table.plain tr.on{background:var(--s3)}
+  table.plain td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .scroll{max-height:min(520px,65dvh);overflow:auto;border:1px solid var(--line);border-radius:var(--r)}
+  .scroll table.plain th{background:var(--s1)}
+
+  /* ── dziennik ─────────────────────────────────────────────────────── */
+  #log{
+    background:#060607;border:1px solid var(--line);border-radius:var(--r-s);
+    padding:10px 12px;height:140px;overflow:auto;font-family:var(--mono);font-size:12px;
+    color:var(--fg2);white-space:pre-wrap;
+  }
+  #log .ok{color:var(--ok)} #log .err{color:var(--bad)} #log .hi{color:var(--acc)}
+  .dtcstate{font-size:11.5px;font-weight:700}
+  .dtcstate.en{color:var(--ok)} .dtcstate.dis{color:var(--warn)} .dtcstate.other{color:var(--bad)}
+
+  footer{max-width:1320px;margin:0 auto;padding:0 var(--pad) 40px;color:var(--dim);font-size:12.5px}
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>EDC15P <span>Web</span></h1>
-    <div class="sub">Maps · multimap · DTC · checksums — in your browser, nothing uploaded</div>
+    <div class="sub">Mapy · multimap · DTC · sumy kontrolne — wszystko w przeglądarce, nic nie wychodzi na zewnątrz</div>
     <div class="topbar">
-      <span id="modBadge" class="tag info hidden">modified</span>
+      <span id="modBadge" class="tag info hidden">zmieniony</span>
       <span id="ckBadge" class="tag"></span>
-      <button id="btnUndo" class="ghost" disabled title="Undo">↶ Undo</button>
-      <button id="btnRedo" class="ghost" disabled title="Redo">↷ Redo</button>
-      <button id="btnReset" class="ghost">Reset</button>
-      <button id="btnDownload" class="primary" disabled>Download .bin</button>
+      <button id="btnUndo" class="ghost small" disabled title="Cofnij (Ctrl+Z)">↶ Cofnij</button>
+      <button id="btnRedo" class="ghost small" disabled title="Ponów (Ctrl+Y)">↷ Ponów</button>
+      <button id="btnReset" class="ghost small" title="Przywróć wczytany plik">Przywróć</button>
+      <button id="btnDownload" class="primary" disabled>Pobierz .bin</button>
     </div>
   </div>
   <nav class="tabs" id="tabs">
-    <button class="tab on" data-v="file">File</button>
-    <button class="tab" data-v="maps">Maps</button>
+    <button class="tab on" data-v="file">Plik</button>
+    <button class="tab" data-v="maps">Mapy</button>
     <button class="tab" data-v="stage1">Stage 1</button>
     <button class="tab" data-v="multimap">Multimap</button>
     <button class="tab" data-v="dtc">DTC</button>
-    <button class="tab" data-v="tools">Tools</button>
-    <button class="tab" data-v="compare">Compare</button>
-    <button class="tab" data-v="defs">Defs</button>
-    <button class="tab" data-v="checksum">Checksums</button>
+    <button class="tab" data-v="tools">Narzędzia</button>
+    <button class="tab" data-v="batch">Wsad</button>
+    <button class="tab" data-v="compare">Porównanie</button>
+    <button class="tab" data-v="defs">Definicje</button>
+    <button class="tab" data-v="checksum">Sumy kontrolne</button>
   </nav>
 </header>
 
 <main>
   <section class="view on" id="v-file">
     <div id="drop">
-      <div style="font-size:28px;margin-bottom:4px">⇪</div>
-      <div><b>Drop a 512 KB EDC15P .bin here</b> or click to choose</div>
-      <div class="sub" style="margin-top:4px">038906019… / 0281010… — EDC15P/C/V/M, C167</div>
+      <div style="font-size:30px;margin-bottom:6px">⇪</div>
+      <div><b>Upuść tutaj plik .bin o rozmiarze 512 KB</b></div>
+      <div class="sub" style="margin-top:6px">albo dotknij, żeby wybrać z dysku</div>
+      <div class="sub" style="margin-top:8px">038906019… / 0281010… — EDC15P/C/V/M, C167</div>
       <input type="file" id="file" accept=".bin,application/octet-stream" class="hidden">
     </div>
     <div id="fileCard" class="hidden">
-      <div class="big" id="ecuLine" style="margin-bottom:8px">—</div>
+      <div class="big" id="ecuLine" style="margin-bottom:10px">—</div>
       <dl class="kv" id="kv"></dl>
-      <div id="vehLine" style="margin-top:10px"></div>
+      <div id="vehLine" style="margin-top:12px"></div>
     </div>
     <div class="card" id="logCard" style="margin-top:14px">
-      <div class="row" style="margin-bottom:6px"><h2 style="margin:0">Operations</h2></div>
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0">Dziennik operacji</h2>
+        <span class="spacer"></span>
+        <button id="btnLogCopy" class="ghost small" title="Skopiuj dziennik do schowka">Kopiuj</button>
+      </div>
       <div id="log"></div>
     </div>
   </section>
 
   <section class="view" id="v-maps">
     <div class="row" style="margin-bottom:10px">
-      <input type="search" id="mapSearch" placeholder="Filter maps…" style="width:260px">
-      <select id="cbFilter"><option value="all">All codeblocks</option></select>
+      <input type="search" id="mapSearch" placeholder="Szukaj mapy…" style="width:min(260px,100%)">
+      <select id="cbFilter"><option value="all">Wszystkie bloki kodu</option></select>
       <select id="srcFilter">
-        <option value="named" selected>Named maps</option>
-        <option value="all">All (incl. unnamed)</option>
-        <option value="structural">Unnamed only</option>
+        <option value="named" selected>Mapy nazwane</option>
+        <option value="all">Wszystkie (z nienazwanymi)</option>
+        <option value="structural">Tylko nienazwane</option>
       </select>
       <span class="spacer"></span>
       <span class="legend" id="mapCount"></span>
     </div>
     <div class="maps">
       <div class="maplist" id="mapList"></div>
-      <div class="editor" id="mapEditor"><div class="legend">Select a map on the left. Maps are located structurally from their axis blocks; named ones are exact matches from the reference catalog catalog.</div></div>
+      <div class="editor" id="mapEditor"><div class="legend">Wybierz mapę z listy obok. Mapy są lokalizowane strukturalnie po blokach osi; nazwane to dokładne trafienia z katalogu referencyjnego.</div></div>
     </div>
   </section>
 
@@ -165,7 +301,7 @@
 
   <section class="view" id="v-dtc">
     <div class="row" style="margin-bottom:10px">
-      <input type="search" id="dtcSearch" placeholder="Filter codes…" style="width:260px">
+      <input type="search" id="dtcSearch" placeholder="Szukaj kodu…" style="width:min(260px,100%)">
       <span class="spacer"></span>
       <span class="legend" id="dtcCount"></span>
     </div>
@@ -173,6 +309,8 @@
   </section>
 
   <section class="view" id="v-tools"><div id="toolsBody"></div></section>
+
+  <section class="view" id="v-batch"><div id="batchBody"></div></section>
 
   <section class="view" id="v-compare"><div id="cmpBody"></div></section>
 
@@ -184,9 +322,9 @@
 </main>
 
 <footer>
-  <p>Based on a static analysis of reference catalog (map catalog, DTC tables, engine data) and the
-  multimap work in this folder. Checksums are re-sealed in the file's own layout. Bench-test before road use:
-  the switch inputs and the car's coding cannot be validated from a flash image.</p>
+  <p>Oparte na statycznej analizie katalogu referencyjnego (katalog map, tablice DTC, dane silników)
+  oraz na pracy nad multimapą. Sumy kontrolne są pieczętowane ponownie w układzie właściwym dla danego pliku.
+  Przed jazdą sprawdź na stole: wejść przełącznika ani kodowania auta nie da się zweryfikować z samego obrazu flash.</p>
 </footer>
 
 <script>
@@ -1048,7 +1186,7 @@
     for (i = 0; i < maps.length; i++) {
       m = maps[i];
       if (!m.source) {
-        m.name = "Unnamed map @0x" + m.a.toString(16).toUpperCase();
+        m.name = "Mapa bez nazwy @0x" + m.a.toString(16).toUpperCase();
         m.fac = 1; m.off = 0; m.u = ""; m.source = "structural"; m.conf = "low";
         m.sg = (m.ykind === "s");
       }
@@ -2060,6 +2198,18 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
   function hex(n, w) { return "0x" + (n >>> 0).toString(16).toUpperCase().padStart(w || 6, "0"); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function plural(n, one, few, many) {
+    var a = Math.abs(n) % 10, b = Math.abs(n) % 100;
+    if (n === 1) return one;
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+    return many;
+  }
+  function sourceLabel(s) {
+    return ({ exact: "dokładna", auto: "z katalogu", structural: "strukturalna" })[s] || s;
+  }
+  function stateLabel(s) {
+    return ({ deleted: "usunięta", active: "aktywna", mixed: "mieszana" })[s] || s;
+  }
   function log(msg, cls) {
     var d = document.createElement("div"); d.className = cls || "";
     d.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
@@ -2078,6 +2228,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if (v === "stage1") renderStage1();
     if (v === "dtc") renderDtc();
     if (v === "tools") renderTools();
+    if (v === "batch") renderBatch();
     if (v === "compare") renderCompare();
     if (v === "defs") renderDefs();
     if (v === "checksum") renderChecksums();
@@ -2103,7 +2254,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     var r = new FileReader();
     r.onload = function () {
       var buf = new Uint8Array(r.result);
-      if (buf.length < 0x10000 || buf.length > 0x800000) { alert("Unsupported image size (" + buf.length + " bytes)."); return; }
+      if (buf.length < 0x10000 || buf.length > 0x800000) { alert("Nieobsługiwany rozmiar pliku (" + buf.length + " bajtów)."); return; }
       S.name = file.name.replace(/\.bin$/i, "");
       S.orig = buf.slice(0); S.buf = buf.slice(0);
       S.part = partGuess(buf, file.name) || "";
@@ -2120,15 +2271,17 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       S.dtcScan = null; S.dtcScanSel = {}; S.ref = null; S.refName = null;
       updateUndoButtons();
       $("#log").innerHTML = "";
-      log("loaded " + file.name + " (512 KB)", "hi");
-      log("checksum layout: " + (S.lay.complete ? (S.lay.family || "derived") + " / " + S.lay.blocks.length + " blocks" : (S.isEdc15p ? "incomplete" : "checksums not supported for this family (seal externally)")));
-      if (!S.isEdc15p) { log("non-EDC15P image: use the Defs tab with a matching .edcdef pack; checksums stay yours to handle", "hi"); renderAll(); switchTab("file"); return; }
-      log("detecting maps…");
+      log("wczytano " + file.name + " (512 KB)", "hi");
+      log("układ sum kontrolnych: " + (S.lay.complete ? (S.lay.family || "odtworzony") + " / " + S.lay.blocks.length + " bloków" : (S.isEdc15p ? "niepełny" : "sumy kontrolne nieobsługiwane dla tej rodziny (pieczętuj zewnętrznie)")));
+      if (!S.isEdc15p) { log("plik spoza EDC15P: użyj zakładki Definicje z pasującą paczką .edcdef; sumy kontrolne pozostają na Twojej głowie", "hi"); renderAll(); switchTab("file"); return; }
+      log("wykrywanie map…");
       setTimeout(function () {
         S.maps = locateMaps();
         var named = S.maps.filter(function (m) { return m.source !== "structural"; }).length;
-        log("detected " + S.maps.length + " maps (" + named + " named, " + (S.maps.length - named) + " structural)");
-        if (!S.info.hook) log("hook signature not found — multimap not available for this SW", "err");
+        log("wykryto " + S.maps.length + " " + plural(S.maps.length, "mapę", "mapy", "map") +
+          " (" + named + " " + plural(named, "nazwaną", "nazwane", "nazwanych") + ", " +
+          (S.maps.length - named) + " " + plural(S.maps.length - named, "strukturalną", "strukturalne", "strukturalnych") + ")");
+        if (!S.info.hook) log("nie znaleziono sygnatury zaczepu — multimapa niedostępna dla tego SW", "err");
         renderAll();
         switchTab("file");
       }, 30);
@@ -2141,7 +2294,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       var maps = window.EDC_LOCATOR.locate(S.buf, [[0x8000, S.buf.length - 16]],
         window.EDC_REFSIG, window.EDC_CATALOG, {});
       return maps.filter(function (m) { return !m.hidden; });
-    } catch (e) { log("map detection failed: " + e.message, "err"); return []; }
+    } catch (e) { log("wykrywanie map nie powiodło się: " + e.message, "err"); return []; }
   }
 
   /* ------------------------------------------------------------- render -- */
@@ -2160,10 +2313,10 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
   };
 
   var BENCH_SW = {
-    "1037366500": "bench-proven (donor ECU)",
-    "1037360018": "structurally verified - bench test recommended",
-    "1037354372": "structurally verified - bench test recommended",
-    "1037354461": "structurally verified - bench test recommended"
+    "1037366500": "sprawdzone na stole (sterownik dawca)",
+    "1037360018": "zweryfikowane strukturalnie — zalecany test na stole",
+    "1037354372": "zweryfikowane strukturalnie — zalecany test na stole",
+    "1037354461": "zweryfikowane strukturalnie — zalecany test na stole"
   };
 
   function partGuess(buf, name) {
@@ -2189,22 +2342,22 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
   function checklistHtml() {
     if (!S.isEdc15p || !S.info) return "";
     var inf = S.info, checks = [];
-    checks.push({ ok: !!inf.part, label: "Part number", detail: inf.part || "unknown" });
-    checks.push({ ok: S.lay.complete, label: "Checksum layout", detail: S.lay.complete ? S.lay.blocks.length + " blocks" : "not derivable" });
+    checks.push({ ok: !!inf.part, label: "Numer katalogowy", detail: inf.part || "nieznany" });
+    checks.push({ ok: S.lay.complete, label: "Układ sum kontrolnych", detail: S.lay.complete ? S.lay.blocks.length + " bloków" : "nie do odtworzenia" });
     var bad = S.lay.complete ? MM.verify(S.buf, S.lay).length : -1;
     var cks = MM.ckVerifyHits(S.buf), ckdel = cks.some(function (x) { return x.state === "deleted"; });
-    checks.push({ ok: bad === 0 || ckdel, label: "Checksums", detail: bad === 0 ? "all valid" : (ckdel ? "boot verify deleted" : bad + " block(s) bad") });
+    checks.push({ ok: bad === 0 || ckdel, label: "Sumy kontrolne", detail: bad === 0 ? "wszystkie poprawne" : (ckdel ? "weryfikacja startowa usunięta" : (bad < 0 ? "nie do sprawdzenia (układ niepełny)" : bad + " " + plural(bad, "wadliwy blok", "wadliwe bloki", "wadliwych bloków"))) });
     var bench = BENCH_SW[inf.sw];
-    checks.push({ ok: !!bench, label: "Software", detail: bench || "untested - bench test before flashing" });
+    checks.push({ ok: !!bench, label: "Oprogramowanie", detail: bench || "niesprawdzone — przetestuj na stole przed wgraniem" });
     var hard = checks.filter(function (c) { return !c.neutral; });
     var ready = hard.every(function (c) { return c.ok; });
-    var h = "<div class='card'><h2>Pre-flash checklist</h2><div class='row'><span class='tag " + (ready ? "ok" : "bad") + "'>" +
-      (ready ? "READY" : "CHECK FAILED") + "</span><span class='spacer'></span><button id='ckRecheck' class='ghost small'>Re-check</button></div><table class='plain' style='margin-top:8px'>";
+    var h = "<div class='card'><h2>Kontrola przed wgraniem</h2><div class='row'><span class='tag " + (ready ? "ok" : "bad") + "'>" +
+      (ready ? "GOTOWY DO WGRANIA" : "NIE WGRYWAJ") + "</span><span class='spacer'></span><button id='ckRecheck' class='ghost small'>Sprawdź ponownie</button></div>" + (ready ? "<div class='legend' style='margin-top:6px'>Plik spełnia warunki, które da się sprawdzić z samego obrazu: sumy kontrolne zgadzają się w układzie tego pliku albo weryfikacja startowa jest usunięta. To nie zastępuje testu na stole.</div>" : "<div class='badbox' style='margin-top:6px'>Co najmniej jedna kontrola nie przeszła — wgranie w tym stanie może zostawić sterownik niezdolny do startu. Napraw pozycje oznaczone na czerwono (sumy kontrolne zapieczętujesz w zakładce „Sumy kontrolne”).</div>") + "<table class='plain' style='margin-top:8px'>";
     checks.forEach(function (c) {
       h += "<tr><td style='width:26px'>" + (c.neutral ? "<span class='tag dim'>i</span>" : "<span class='tag " + (c.ok ? "ok" : "bad") + "'>" + (c.ok ? "ok" : "!") + "</span>") +
         "</td><td>" + esc(c.label) + "</td><td class='mono'>" + esc(c.detail) + "</td></tr>";
     });
-    h += "</table><div class='legend' style='margin-top:6px'>Checks run on the current buffer. Checksums are re-sealed after every edit; the boot verify can be deleted on the Checksums tab if the layout is not derivable.</div></div>";
+    h += "</table><div class='legend' style='margin-top:6px'>Kontrole działają na bieżącym buforze. Sumy kontrolne są pieczętowane ponownie po każdej zmianie; jeśli układu nie da się odtworzyć, weryfikację startową można usunąć w zakładce „Sumy kontrolne”.</div></div>";
     return h;
   }
 
@@ -2222,7 +2375,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if (/EDC15V/i.test(txt)) return "EDC15V";
     if (/EDC15C/i.test(txt)) return "EDC15C";
     if (/EDC15P/i.test(txt)) return "EDC15P";
-    if (/038906019/.test(txt)) return "EDC15P (part number)";
+    if (/038906019/.test(txt)) return "EDC15P (numer katalogowy)";
     return "unknown";
   }
 
@@ -2230,20 +2383,20 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if (!S.buf) return;
     if (!S.isEdc15p) {
       $("#modBadge").classList.toggle("hidden", countDiff(S.orig, S.buf) === 0);
-      $("#modBadge").textContent = "modified · " + countDiff(S.orig, S.buf).toLocaleString() + " B";
+      $("#modBadge").textContent = "zmieniony · " + countDiff(S.orig, S.buf).toLocaleString() + " B";
       $("#btnDownload").disabled = countDiff(S.orig, S.buf) === 0;
       $("#ckBadge").className = "tag warn";
-      $("#ckBadge").textContent = "checksums: external";
+      $("#ckBadge").textContent = "sumy kontrolne: zewnętrzne";
       return;
     }
     var changed = countDiff(S.orig, S.buf);
     $("#modBadge").classList.toggle("hidden", changed === 0);
-    $("#modBadge").textContent = "modified · " + changed.toLocaleString() + " B";
+    $("#modBadge").textContent = "zmieniony · " + changed.toLocaleString() + " B";
     $("#btnDownload").disabled = changed === 0;
     var ck = $("#ckBadge"), bad = S.lay.complete ? MM.verify(S.buf, S.lay) : null;
-    if (!S.lay.complete) { ck.className = "tag warn"; ck.textContent = "not sealed"; }
-    else if (bad.length) { ck.className = "tag warn"; ck.textContent = bad.length + " stale block" + (bad.length > 1 ? "s" : ""); }
-    else { ck.className = "tag ok"; ck.textContent = "checksums OK"; }
+    if (!S.lay.complete) { ck.className = "tag warn"; ck.textContent = "niezapieczętowany"; }
+    else if (bad.length) { ck.className = "tag warn"; ck.textContent = bad.length + " " + plural(bad.length, "nieaktualny blok", "nieaktualne bloki", "nieaktualnych bloków"); }
+    else { ck.className = "tag ok"; ck.textContent = "sumy kontrolne OK"; }
   }
 
   function vehicleInfo() {
@@ -2265,37 +2418,37 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       $("#ecuLine").textContent = S.name + ".bin  ·  " + (S.buf.length / 1024).toFixed(0) + " KB";
       var fam = S.family || familyOf();
       $("#kv").innerHTML = "<dt>Family</dt><dd>" + esc(fam) + "</dd>" +
-        "<dt>Part / SW</dt><dd>" + esc(S.part || "-") + " / " + esc((S.info && S.info.sw) || "-") + "</dd>" +
-        "<dt>Size</dt><dd>" + (S.buf.length / 1024) + " KB</dd>" +
-        "<dt>Checksums</dt><dd>not implemented for " + esc(fam) + " — seal externally</dd>" +
-        "<dt>Maps</dt><dd>" + (fam === "EDC16" || fam === "EDC17" ? "identification only; open a matching .edcdef in Defs to edit" : "load a matching .edcdef in the Defs tab") + "</dd>";
-      $("#vehLine").innerHTML = "<div class='note'><b>" + esc(fam) + " image recognised.</b> The EDC15P engines (multimap, Stage 1, DTC, tools, checksum sealing) are disabled for this family. " +
-        "The <b>Defs</b> tab can open a definition pack and edit its maps; checksums remain your responsibility.</div>";
+        "<dt>Numer / SW</dt><dd>" + esc(S.part || "-") + " / " + esc((S.info && S.info.sw) || "-") + "</dd>" +
+        "<dt>Rozmiar</dt><dd>" + (S.buf.length / 1024) + " KB</dd>" +
+        "<dt>Sumy kontrolne</dt><dd>niezaimplementowane dla " + esc(fam) + " — pieczętuj zewnętrznie</dd>" +
+        "<dt>Mapy</dt><dd>" + (fam === "EDC16" || fam === "EDC17" ? "tylko identyfikacja; żeby edytować, otwórz pasującą paczkę .edcdef w zakładce Definicje" : "wczytaj pasującą paczkę .edcdef w zakładce Definicje") + "</dd>";
+      $("#vehLine").innerHTML = "<div class='note'><b>" + esc(fam) + " rozpoznano plik.</b> Silniki EDC15P (multimap, Stage 1, DTC, narzędzia, pieczętowanie sum) są dla tej rodziny wyłączone. " +
+        "Zakładka <b>Definicje</b> potrafi otworzyć paczkę definicji i edytować jej mapy; sumy kontrolne pozostają na Twojej odpowiedzialności.</div>";
       return;
     }
     var inf = S.info;
-    var swState = BENCH_SW[inf.sw] || "untested SW - structural only, bench test before flashing";
+    var swState = BENCH_SW[inf.sw] || "niesprawdzone SW — tylko strukturalnie, przetestuj na stole przed wgraniem";
     $("#drop").classList.add("hidden");
     $("#fileCard").classList.remove("hidden");
-    $("#ecuLine").textContent = (inf.part || "unknown part") + "  ·  " + (inf.sw || "unknown software");
+    $("#ecuLine").textContent = (inf.part || "nieznany numer") + "  ·  " + (inf.sw || "nieznane oprogramowanie");
     var v = vehicleInfo();
     var kv = "";
-    kv += "<dt>File</dt><dd>" + esc(S.name) + ".bin</dd>";
-    kv += "<dt>Multimap hook</dt><dd>" + (inf.hook ? hex(inf.hook.off + FLASH) + " (CPU)" + (inf.installed ? " — installed" : "") : "<span class='tag bad'>not found</span>") + "</dd>";
-    kv += "<dt>EEPROM routine</dt><dd>" + (inf.eeCpu != null ? hex(inf.eeCpu) : "not found") + "</dd>";
-    kv += "<dt>Codeblocks</dt><dd>" + inf.banks.map(function (b) {
-      return b.name + " DPP " + hex(b.dpp, 2) + " " + (b.empty ? "empty" : (100 - b.c3pct - b.ffpct).toFixed(0) + "% data");
+    kv += "<dt>Plik</dt><dd>" + esc(S.name) + ".bin</dd>";
+    kv += "<dt>Zaczep multimapy</dt><dd>" + (inf.hook ? hex(inf.hook.off + FLASH) + " (CPU)" + (inf.installed ? " — zainstalowany" : "") : "<span class='tag bad'>nie znaleziono</span>") + "</dd>";
+    kv += "<dt>Procedura EEPROM</dt><dd>" + (inf.eeCpu != null ? hex(inf.eeCpu) : "nie znaleziono") + "</dd>";
+    kv += "<dt>Bloki kodu</dt><dd>" + inf.banks.map(function (b) {
+      return b.name + " DPP " + hex(b.dpp, 2) + " " + (b.empty ? "empty" : (100 - b.c3pct - b.ffpct).toFixed(0) + "% danych");
     }).join(" · ") + "</dd>";
-    kv += "<dt>Checksums</dt><dd>" + (S.lay.complete ? (S.lay.family || "derived") + " · " + S.lay.blocks.length + " blocks" : "incomplete") + "</dd>";
+    kv += "<dt>Sumy kontrolne</dt><dd>" + (S.lay.complete ? (S.lay.family || "odtworzony") + " · " + S.lay.blocks.length + " bloków" : "niepełny") + "</dd>";
     $("#kv").innerHTML = kv;
     var veh = "";
     if (v) {
       veh = "<div class='note'><b>" + esc([v.make, v.model].filter(Boolean).join(" ")) + "</b>" +
-        (v.eng ? " · engine " + esc(v.eng) : "") + (v.ecu ? " · " + esc(v.ecu) : "") +
+        (v.eng ? " · silnik " + esc(v.eng) : "") + (v.ecu ? " · " + esc(v.ecu) : "") +
         (v.bosch ? " · Bosch " + esc(v.bosch) : "") + "</div>";
       var en = engineInfo(v.eng);
-      if (en) veh += "<div class='legend'>Engine " + esc(en[0]) + ": " + esc(en[1] || "") + " " + esc(en[2] || "") +
-        " · " + esc(en[3] || "?") + " cc · " + esc(en[18] || "?") + " hp / " + esc(en[19] || "?") + " Nm" +
+      if (en) veh += "<div class='legend'>Silnik " + esc(en[0]) + ": " + esc(en[1] || "") + " " + esc(en[2] || "") +
+        " · " + esc(en[3] || "?") + " cm³ · " + esc(en[18] || "?") + " KM / " + esc(en[19] || "?") + " Nm" +
         (en[12] ? " · turbo " + esc(en[12]) : "") + (en[33] ? " · " + esc(en[33]) : "") + "</div>";
     }
     $("#vehLine").innerHTML = veh + checklistHtml();
@@ -2308,7 +2461,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if (addr >= 0x60000) return "cb3 0x38";
     if (addr >= 0x50000) return "cb2 0x34";
     if (addr >= 0x40000) return "base 0x40000";
-    return "code <0x40000";
+    return "kod <0x40000";
   }
   function fmtVal(v) {
     if (v === 0) return "0";
@@ -2379,7 +2532,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
   }
 
   function renderMaps() {
-    if (!S.buf) { $("#mapList").innerHTML = "<div class='maprow'>Open a file first.</div>"; return; }
+    if (!S.buf) { $("#mapList").innerHTML = "<div class='maprow'>Najpierw wczytaj plik.</div>"; return; }
     var sel = $("#cbFilter");
     if (sel.options.length === 1) {
       var seen = {};
@@ -2396,15 +2549,15 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       if (f && (m.name || "").toLowerCase().indexOf(f) < 0 && (m.sym || "").toLowerCase().indexOf(f) < 0) return false;
       return true;
     });
-    $("#mapCount").textContent = list.length + " of " + S.maps.length + " maps";
+    $("#mapCount").textContent = list.length + " z " + S.maps.length + " map";
     var html = list.map(function (m, i) {
       var idx = S.maps.indexOf(m);
       return "<div class='maprow" + (S.sel === idx ? " on" : "") + "' data-i='" + idx + "'>" +
         "<span class='n'>" + esc(m.name || "Unnamed") + "</span>" +
         "<span class='m'>" + hex(m.a) + " · " + m.nx + "x" + m.ny +
-        " · <span class='tag " + (m.source === "exact" ? "ok" : (m.source === "auto" ? "info" : "dim")) + "'>" + m.source + "</span></span></div>";
+        " · <span class='tag " + (m.source === "exact" ? "ok" : (m.source === "auto" ? "info" : "dim")) + "'>" + sourceLabel(m.source) + "</span></span></div>";
     }).join("");
-    $("#mapList").innerHTML = html || "<div class='maprow'>No maps match the filter.</div>";
+    $("#mapList").innerHTML = html || "<div class='maprow'>Żadna mapa nie pasuje do filtra.</div>";
     $("#mapList").querySelectorAll(".maprow[data-i]").forEach(function (el) {
       el.onclick = function () { S.sel = +el.dataset.i; renderMaps(); renderEditor(); };
     });
@@ -2413,19 +2566,19 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
   function renderEditor() {
     var m = S.sel != null ? S.maps[S.sel] : null;
-    if (!m) { $("#mapEditor").innerHTML = "<div class='legend'>Select a map on the left.</div>"; return; }
+    if (!m) { $("#mapEditor").innerHTML = "<div class='legend'>Wybierz mapę z listy obok.</div>"; return; }
     var nx = m.nx, ny = m.ny, xs = axisLabels(m, "x"), ys = axisLabels(m, "y");
     var h = "<div class='row' style='margin-bottom:6px'><b style='font-size:14px'>" + esc(m.name) + "</b>" +
       (m.sym ? " <span class='legend'>(" + esc(m.sym) + ")</span>" : "") +
       "<span class='spacer'></span><span class='tag " + (m.source === "exact" ? "ok" : (m.source === "auto" ? "info" : "dim")) + "'>" +
-      m.source + "</span></div>";
+      sourceLabel(m.source) + "</span></div>";
     h += "<div class='legend' style='margin-bottom:8px'>" + hex(m.a) + " · " + nx + "x" + ny +
-      " · " + esc(m.u || "-") + (m.fac != null ? " · fac " + m.fac + " off " + (m.off || 0) : "") +
+      " · " + esc(m.u || "-") + (m.fac != null ? " · współcz. " + m.fac + " · przes. " + (m.off || 0) : "") +
       (m.xu ? " · X: " + esc(m.xu) : "") + (m.yu ? " · Y: " + esc(m.yu) : "") +
-      " · <span style='color:#e3b341'>axis values are editable</span></div>";
+      " · <span style='color:var(--acc)'>wartości osi można edytować</span></div>";
     h += "<table class='grid'><thead><tr><th class='corner'>" + (ny > 1 ? "Y \\ X" : "axis") + "</th>";
     if (nx > 1) for (var c = 0; c < nx; c++) h += "<th><input class='axisin' data-ax='x' data-i='" + c + "' value='" + esc(xs[c]) + "'></th>";
-    else h += "<th>" + esc(m.u || "value") + "</th>";
+    else h += "<th>" + esc(m.u || "wartość") + "</th>";
     h += "</tr></thead><tbody>";
     for (var r = 0; r < ny; r++) {
       h += "<tr><th><input class='axisin' data-ax='y' data-i='" + r + "' value='" + esc(ys[r]) + "'></th>";
@@ -2436,16 +2589,20 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       h += "</tr>";
     }
     h += "</tbody></table>";
-    h += "<div class='row' style='margin-top:10px'><button id='mapRevert' class='ghost small'>Revert this map</button>" +
-      (nx > 1 ? "<button id='linX' class='ghost small'>Linearise X axis</button>" : "") +
-      (ny > 1 ? "<button id='linY' class='ghost small'>Linearise Y axis</button>" : "") +
-      "<span class='legend'>Cells and axis values are editable; every edit re-seals the checksums.</span></div>";
+    h += "<div class='row' style='margin-top:10px'><button id='mapRevert' class='ghost small'>Cofnij zmiany w tej mapie</button>" +
+      (nx > 1 ? "<button id='linX' class='ghost small'>Zlinearyzuj oś X</button>" : "") +
+      (ny > 1 ? "<button id='linY' class='ghost small'>Zlinearyzuj oś Y</button>" : "") +
+      "<span class='spacer'></span>" +
+      "<label class='legend'>skala <input id='mapPct' size='4' value='5'> %</label>" +
+      "<button id='mapAxScale' class='ghost small' title='Przeskaluj wartości osi o podany procent'>Skaluj oś</button>" +
+      "<button id='mapValScale' class='ghost small' title='Przeskaluj wartości komórek o podany procent'>Skaluj wartości</button></div>" +
+      "<div class='legend' style='margin-top:6px'>Komórki i wartości osi można edytować; każda zmiana pieczętuje sumy kontrolne na nowo.</div>";
     $("#mapEditor").innerHTML = h;
     $("#mapEditor").querySelectorAll("input[data-i]").forEach(function (inp) {
       inp.onchange = function () {
         var i = +inp.dataset.i, v = parseFloat(inp.value.replace(",", "."));
         if (!isFinite(v)) { inp.value = fmtVal(valAt(m, i)); return; }
-        if (S.undoForMap !== m.a) { pushUndo("map edit"); S.undoForMap = m.a; }
+        if (S.undoForMap !== m.a) { pushUndo("edycja mapy"); S.undoForMap = m.a; }
         setU16(S.buf, m.a + 2 * i, rawFromVal(m, v));
         if (S.lay.complete) MM.reseal(S.buf, S.lay);
         inp.classList.add("changed");
@@ -2457,24 +2614,53 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
         var which = inp.dataset.ax, i = +inp.dataset.i;
         var v = parseFloat(inp.value.replace(",", "."));
         if (!isFinite(v)) { inp.value = axisLabels(m, which)[i]; return; }
-        if (S.undoForMap !== m.a + (which === "x" ? 1 : 2)) { pushUndo("axis edit"); S.undoForMap = m.a + (which === "x" ? 1 : 2); }
+        if (S.undoForMap !== m.a + (which === "x" ? 1 : 2)) { pushUndo("edycja osi"); S.undoForMap = m.a + (which === "x" ? 1 : 2); }
         setAxisReal(m, which, i, v);
         if (S.lay.complete) MM.reseal(S.buf, S.lay);
         updateBadges(); renderEditor();
       };
     });
     if ($("#linX")) $("#linX").onclick = function () {
-      pushUndo("linearise X axis"); lineariseAxis(m, "x");
+      pushUndo("linearyzacja osi X"); lineariseAxis(m, "x");
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("X axis linearised: " + m.name, "ok"); updateBadges(); renderEditor();
+      log("oś X zlinearyzowana: " + m.name, "ok"); updateBadges(); renderEditor();
     };
     if ($("#linY")) $("#linY").onclick = function () {
-      pushUndo("linearise Y axis"); lineariseAxis(m, "y");
+      pushUndo("linearyzacja osi Y"); lineariseAxis(m, "y");
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("Y axis linearised: " + m.name, "ok"); updateBadges(); renderEditor();
+      log("oś Y zlinearyzowana: " + m.name, "ok"); updateBadges(); renderEditor();
+    };
+    function mapPct() {
+      var v = parseFloat(($("#mapPct").value || "").replace(",", "."));
+      return isFinite(v) && v !== 0 ? v : null;
+    }
+    $("#mapAxScale").onclick = function () {
+      var pct = mapPct();
+      if (pct == null) { log("podaj procent różny od zera", "err"); return; }
+      pushUndo("skalowanie osi"); S.undoForMap = null;
+      var n = EDC_TUNING.scaleAxis(S.buf, m, pct);
+      if (!n) { log("oś bez zmian (brak adresu osi albo same zera)", "err"); S.undoStack.pop(); updateUndoButtons(); return; }
+      if (S.lay.complete) MM.reseal(S.buf, S.lay);
+      log("oś przeskalowana o " + pct + " %: " + n + " wartości", "ok");
+      renderEditor(); updateBadges();
+    };
+    $("#mapValScale").onclick = function () {
+      var pct = mapPct();
+      if (pct == null) { log("podaj procent różny od zera", "err"); return; }
+      pushUndo("skalowanie wartości mapy"); S.undoForMap = null;
+      var f = 1 + pct / 100, n = 0, total = m.nx * m.ny;
+      for (var i = 0; i < total; i++) {
+        var raw = u16(S.buf, m.a + 2 * i);
+        var nr = rawFromVal(m, valAt(m, i) * f);
+        if (nr !== raw) { setU16(S.buf, m.a + 2 * i, nr); n++; }
+      }
+      if (!n) { log("wartości bez zmian", "err"); S.undoStack.pop(); updateUndoButtons(); return; }
+      if (S.lay.complete) MM.reseal(S.buf, S.lay);
+      log("wartości mapy przeskalowane o " + pct + " %: " + n + " z " + total + " komórek", "ok");
+      renderEditor(); updateBadges();
     };
     $("#mapRevert").onclick = function () {
-      pushUndo("revert map");
+      pushUndo("cofnięcie zmian mapy");
       for (var i = 0; i < nx * ny; i++) setU16(S.buf, m.a + 2 * i, (S.orig[m.a + 2 * i]) | (S.orig[m.a + 2 * i + 1] << 8));
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
       updateBadges(); renderEditor();
@@ -2497,7 +2683,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     return hit.length ? hit[0] : null;
   }
   function renderStage1() {
-    if (!S.buf) { $("#s1Body").innerHTML = "<div class='legend'>Open a file first.</div>"; return; }
+    if (!S.buf) { $("#s1Body").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; return; }
     var row = stage1EngineRow();
     var engs = stage1Engines();
     var opts = engs.map(function (r) {
@@ -2505,38 +2691,38 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
         r[0] + " — " + esc(r[1] || "") + " " + esc(r[2] || "") + " " + esc(r[3] || "") + "cc " + esc(r[18] || "?") + "hp</option>";
     }).join("");
     var h = "<div class='row' style='margin-bottom:8px'>" +
-      "<label>Engine</label><select id='s1Engine' style='max-width:420px'><option value=''>auto (detected)</option>" + opts + "</select>" +
+      "<label>Silnik</label><select id='s1Engine' style='max-width:420px'><option value=''>automatycznie (wykryty)</option>" + opts + "</select>" +
       "<label style='margin-left:12px'>Preset</label><select id='s1Preset'>" +
-      "<option value='stage1'" + (S.s1.preset === "stage1" ? " selected" : "") + ">Stage 1 — mild</option>" +
-      "<option value='stage2'" + (S.s1.preset === "stage2" ? " selected" : "") + ">Stage 2 — reference recipe</option>" +
-      "<option value='stage3'" + (S.s1.preset === "stage3" ? " selected" : "") + ">Stage 3 — aggressive</option>" +
-      "<option value='smoky'" + (S.s1.preset === "smoky" ? " selected" : "") + ">Smoky — rich λ, -300 mbar</option>" +
-      "<option value='measured'" + (S.s1.preset === "measured" ? " selected" : "") + ">Measured — dump average</option>" +
-      "<option value='plus'" + (S.s1.preset === "plus" ? " selected" : "") + ">Max (cap / ceiling)</option>" +
-      "<option value='custom'" + (S.s1.preset === "custom" ? " selected" : "") + ">Custom…</option></select>" +
-      (S.s1.preset === "custom" ? "<label style='margin-left:10px'>fuel <input id='s1Fuel' size='5' value='" + (S.s1.custom.fuel || "") + "'> mg</label>" +
-        "<label style='margin-left:8px'>boost <input id='s1Boost' size='5' value='" + (S.s1.custom.boost || "") + "'> mbar</label>" : "") + "</div>";
+      "<option value='stage1'" + (S.s1.preset === "stage1" ? " selected" : "") + ">Stage 1 — łagodny</option>" +
+      "<option value='stage2'" + (S.s1.preset === "stage2" ? " selected" : "") + ">Stage 2 — receptura referencyjna</option>" +
+      "<option value='stage3'" + (S.s1.preset === "stage3" ? " selected" : "") + ">Stage 3 — agresywny</option>" +
+      "<option value='smoky'" + (S.s1.preset === "smoky" ? " selected" : "") + ">Dymiący — bogate λ, -300 mbar</option>" +
+      "<option value='measured'" + (S.s1.preset === "measured" ? " selected" : "") + ">Zmierzony — średnia ze zrzutów</option>" +
+      "<option value='plus'" + (S.s1.preset === "plus" ? " selected" : "") + ">Maks. (limit dawki / pułap)</option>" +
+      "<option value='custom'" + (S.s1.preset === "custom" ? " selected" : "") + ">Własne…</option></select>" +
+      (S.s1.preset === "custom" ? "<label style='margin-left:10px'>dawka <input id='s1Fuel' size='5' value='" + (S.s1.custom.fuel || "") + "'> mg</label>" +
+        "<label style='margin-left:8px'>doładowanie <input id='s1Boost' size='5' value='" + (S.s1.custom.boost || "") + "'> mbar</label>" : "") + "</div>";
     if (!row) {
-      h += "<div class='warnbox'>Engine code not recognised — pick the engine above. Auto Stage 1 presets only exist for EDC15 PD/VE engines.</div>";
+      h += "<div class='warnbox'>Nie rozpoznano kodu silnika — wybierz silnik powyżej. Automatyczne presety Stage 1 istnieją tylko dla silników EDC15 PD/VE.</div>";
       $("#s1Body").innerHTML = h;
       bindS1();
       return;
     }
     var t = EDC_STAGE1.targetsFor(row, S.s1.preset, S.s1.custom);
-    var gainTxt = t.stockIq && isFinite(t.stockIq) ? " · stock IQ " + t.stockIq + " mg (+" + Math.round((t.fuel / t.stockIq - 1) * 100) + "%)" : "";
-    h += "<div class='note'><b>" + esc(row[0]) + "</b> · " + esc(row[1]) + " " + esc(row[2]) + " · " + esc(row[3]) + " cc · stock " +
-      esc(t.stockHp || "?") + " hp / " + esc(t.stockNm || "?") + " Nm · turbo " + esc(t.turbo || "?") +
-      "<br>Targets: <b>fuel " + t.fuel + " mg</b> (injector cap " + t.cap + ")" + gainTxt + " · <b>boost " + t.boost +
-      " mbar</b> (turbo ceiling " + t.ceiling + " mbar).</div>";
-    if (S.s1.applied) h += "<div class='warnbox'><b>Stage 1 has been applied in this session.</b> Use Reset and run it once on the original — a second pass would stack the transforms.</div>";
-    h += "<div class='row' style='margin:6px 0'><label><input type='checkbox' id='s1n75' " + (S.s1.n75 ? "checked" : "") + "> raise N75 duty +5%</label>" +
-      "<label style='margin-left:14px'><input type='checkbox' id='s1dur' " + (S.s1.duration ? "checked" : "") + "> lengthen injection duration +5%</label></div>";
+    var gainTxt = t.stockIq && isFinite(t.stockIq) ? " · fabr. dawka IQ " + t.stockIq + " mg (+" + Math.round((t.fuel / t.stockIq - 1) * 100) + "%)" : "";
+    h += "<div class='note'><b>" + esc(row[0]) + "</b> · " + esc(row[1]) + " " + esc(row[2]) + " · " + esc(row[3]) + " cm³ · fabrycznie " +
+      esc(t.stockHp || "?") + " KM / " + esc(t.stockNm || "?") + " Nm · turbo " + esc(t.turbo || "?") +
+      "<br>Cele: <b>dawka " + t.fuel + " mg</b> (limit wtryskiwaczy " + t.cap + ")" + gainTxt + " · <b>doładowanie " + t.boost +
+      " mbar</b> (pułap turbiny " + t.ceiling + " mbar).</div>";
+    if (S.s1.applied) h += "<div class='warnbox'><b>Stage 1 został już zastosowany w tej sesji.</b> Użyj „Przywróć” i zrób to raz na oryginale — drugie przejście nałożyłoby przekształcenia na siebie.</div>";
+    h += "<div class='row' style='margin:6px 0'><label><input type='checkbox' id='s1n75' " + (S.s1.n75 ? "checked" : "") + "> podnieś wypełnienie N75 +5%</label>" +
+      "<label style='margin-left:14px'><input type='checkbox' id='s1dur' " + (S.s1.duration ? "checked" : "") + "> wydłuż czas wtrysku +5%</label></div>";
     var plan = EDC_STAGE1.plan(S.buf, S.maps, row, { preset: S.s1.preset, n75: S.s1.n75, duration: S.s1.duration, custom: S.s1.custom });
     S.s1.plan = plan;
     if (plan.error) {
       h += "<div class='badbox'>" + esc(plan.error) + "</div>";
     } else if (!plan.items.length) {
-      h += "<div class='warnbox'>" + esc(plan.notes[0] || "No Stage-1 maps were found in this file.") + "</div>";
+      h += "<div class='warnbox'>" + esc(plan.notes[0] || "W tym pliku nie znaleziono map Stage 1.") + "</div>";
     } else {
       var total = plan.items.reduce(function (n, it) { return n + it.changed; }, 0);
       var groups = {}, order = [];
@@ -2545,7 +2731,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
         if (!groups[k]) { groups[k] = { name: it.name, role: it.role, peak: it.peak, newPeak: it.newPeak, cells: 0, copies: 0, a: it.a }; order.push(k); }
         groups[k].cells += it.changed; groups[k].copies++;
       });
-      h += "<div class='scroll'><table class='plain'><thead><tr><th>Map</th><th>Role</th><th>Peak → new</th><th>Cells</th><th>Banks</th><th>First address</th></tr></thead><tbody>";
+      h += "<div class='scroll'><table class='plain'><thead><tr><th>Mapa</th><th>Rola</th><th>Szczyt → nowy</th><th>Komórki</th><th>Banki</th><th>Pierwszy adres</th></tr></thead><tbody>";
       order.forEach(function (k) {
         var g = groups[k];
         h += "<tr><td>" + esc(g.name) + "</td><td class='mono'>" + g.role + "</td><td class='mono'>" +
@@ -2556,25 +2742,25 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       var skipTxt = plan.skipped.filter(function (s) {
         var k = s.name + "|" + s.why; if (skipSeen[k]) return false; skipSeen[k] = 1; return true;
       }).map(function (s) { return esc(s.name) + " (" + esc(s.why) + ")"; });
-      if (skipTxt.length) h += "<div class='legend' style='margin-top:6px'>Left unchanged: " + skipTxt.join(" · ") + "</div>";
-      h += "<div class='row' style='margin-top:8px'><button id='s1Apply' class='primary'" + (S.s1.applied ? " disabled" : "") + ">Apply Stage 1</button>" +
-        "<span class='legend'>" + plan.items.length + " map(s), " + total + " cells; checksums re-sealed on apply.</span></div>";
+      if (skipTxt.length) h += "<div class='legend' style='margin-top:6px'>Bez zmian: " + skipTxt.join(" · ") + "</div>";
+      h += "<div class='row' style='margin-top:8px'><button id='s1Apply' class='primary'" + (S.s1.applied ? " disabled" : "") + ">Zastosuj Stage 1</button>" +
+        "<span class='legend'>" + plan.items.length + " map, " + total + " komórek; sumy kontrolne pieczętowane przy zatwierdzeniu.</span></div>";
       if (plan.review) {
         var rv = plan.review;
-        h += "<div class='note' style='margin-top:8px'>Air model: <b>" + rv.airMg.toFixed(0) + " mg</b>/stroke at " +
+        h += "<div class='note' style='margin-top:8px'>Model powietrza: <b>" + rv.airMg.toFixed(0) + " mg</b>/wtrysk przy " +
           plan.targets.boost + " mbar → λ <b>" + rv.lambda.toFixed(2) + "</b> at " + plan.targets.fuel.toFixed(1) + " mg" +
-          " (≈ " + rv.torqueNm.toFixed(0) + " Nm from the stock Nm/IQ ratio " + plan.targets.nmPerMg.toFixed(2) + ").</div>" +
-          "<div class='legend'>Target curve: " + rv.fuelCurve.map(function (x) {
+          " (≈ " + rv.torqueNm.toFixed(0) + " Nm z fabrycznego stosunku Nm/dawkę " + plan.targets.nmPerMg.toFixed(2) + ").</div>" +
+          "<div class='legend'>Krzywa docelowa: " + rv.fuelCurve.map(function (x) {
             return x.rpm + " rpm → " + x.fuel.toFixed(1) + " mg (λ " + x.lambda.toFixed(2) + ")";
           }).join(" · ") + "</div>";
       }
       (plan.notes || []).forEach(function (n) { h += "<div class='warnbox'>" + esc(n) + "</div>"; });
       if (window.EDC_TUNING) {
         var tc = window.EDC_TUNING.turboCheck(t.turbo, t.boost);
-        if (tc.known) h += "<div class='" + (tc.ok ? "note" : "warnbox") + "'>Turbo fit: <b>" + esc(tc.turbo) + "</b> envelope ≈ " +
-          tc.maxBoost + " mbar abs; target " + t.boost + " mbar → " + (tc.ok ? "inside" : "<b>outside</b>") + ".</div>";
+        if (tc.known) h += "<div class='" + (tc.ok ? "note" : "warnbox") + "'>Dopasowanie turbiny: <b>" + esc(tc.turbo) + "</b> zakres ≈ " +
+          tc.maxBoost + " mbar abs.; cel " + t.boost + " mbar → " + (tc.ok ? "inside" : "<b>outside</b>") + ".</div>";
       }
-      h += "<div class='warnbox'><b>Conservative base map, not a dyno tune.</b> Fuel limiters open towards the preset plateau and are clamped to the stock fuel/boost caps. Verify with logs or a dyno; bench-test before road use.</div>";
+      h += "<div class='warnbox'><b>Zachowawcza mapa bazowa, nie tuning z hamowni.</b> Ograniczniki dawki otwierają się w stronę plateau presetu i są przycięte do fabrycznych limitów dawki i doładowania. Zweryfikuj logami albo na hamowni; przed jazdą sprawdź na stole.</div>";
     }
     $("#s1Body").innerHTML = h;
     bindS1();
@@ -2595,7 +2781,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       pushUndo("Stage 1");
       var n = EDC_STAGE1.apply(S.buf, plan);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("Stage 1 applied: " + plan.items.length + " map(s), " + n + " cells, fuel " + plan.targets.fuel + " mg / boost " + plan.targets.boost + " mbar", "ok");
+      log("Stage 1 zastosowany: " + plan.items.length + " map, " + n + " komórek, dawka " + plan.targets.fuel + " mg / doładowanie " + plan.targets.boost + " mbar", "ok");
       S.s1.applied = true;
       updateBadges(); renderStage1();
     };
@@ -2603,64 +2789,64 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
   /* ----------------------------------------------------------- multimap -- */
   function renderMultimap() {
-    if (!S.buf) { $("#mmBody").innerHTML = "<div class='legend'>Open a file first.</div>"; $("#cbBody").innerHTML = ""; return; }
+    if (!S.buf) { $("#mmBody").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; $("#cbBody").innerHTML = ""; return; }
     var inf = S.info, h = "";
     if (!inf.hook) {
-      h = "<div class='warnbox'>This software version does not contain the multimap hook (<code>08 04 F0 94 F7 F8 ?? ?? F0 49 BC 84</code>).</div>";
+      h = "<div class='warnbox'>Ta wersja oprogramowania nie zawiera zaczepu multimapy (<code>08 04 F0 94 F7 F8 ?? ?? F0 49 BC 84</code>).</div>";
     } else if (inf.installed) {
-      h = "<div class='note'><b>Installed.</b> CALLS at " + hex(inf.hook.off + FLASH) + " → stub " + hex(inf.stubOff + FLASH) +
+      h = "<div class='note'><b>Zainstalowano.</b> CALLS pod " + hex(inf.hook.off + FLASH) + " → stub " + hex(inf.stubOff + FLASH) +
         (inf.profile === "brake"
-          ? ". Trigger: <b>brake + accelerator</b> · no gauge · map not persisted (resets on key-off).</div>"
+          ? ". Wyzwalacz: <b>hamulec + gaz</b> · bez wskaźnika · mapa nie jest zapamiętywana (reset po wyjęciu kluczyka).</div>"
           : inf.profile === "clutchset"
-          ? ". Trigger: <b>clutch + SET</b> · no gauge · map not persisted (resets on key-off).</div>"
+          ? ". Wyzwalacz: <b>sprzęgło + SET</b> · bez wskaźnika · mapa nie jest zapamiętywana (reset po wyjęciu kluczyka).</div>"
           : inf.encoded
-          ? ". Trigger: <b>clutch + encoded SET</b> (0x06/0x08) · gauge: <b>" + (inf.gauge ? "on (rpm / IAT / boost)" : "off") + "</b> · map saved to EEPROM 0x20.</div>"
-          : ". VIN lock: <b>" + (inf.vinGate === "removed" ? "removed" : "PRESENT") + "</b> · gauge: <b>" +
-            (inf.gauge ? "on (rpm / IAT / boost)" : "off") + "</b> · map saved to EEPROM 0x20.</div>");
-      if (inf.vinGate !== "removed" && inf.profile !== "brake") h += "<div class='row'><button id='btnStripVin' class='blue'>Remove VIN lock</button></div>";
+          ? ". Wyzwalacz: <b>sprzęgło + zakodowany SET</b> (0x06/0x08) · wskaźnik: <b>" + (inf.gauge ? "wł. (obroty / IAT / doładowanie)" : "off") + "</b> · mapa zapisana w EEPROM 0x20.</div>"
+          : ". Blokada VIN: <b>" + (inf.vinGate === "removed" ? "usunięta" : "OBECNA") + "</b> · wskaźnik: <b>" +
+            (inf.gauge ? "wł. (obroty / IAT / doładowanie)" : "off") + "</b> · mapa zapisana w EEPROM 0x20.</div>");
+      if (inf.vinGate !== "removed" && inf.profile !== "brake") h += "<div class='row'><button id='btnStripVin' class='blue'>Usuń blokadę VIN</button></div>";
       var mmc = [
-        { ok: true, label: "Stub at " + hex(inf.stubOff + FLASH) },
-        { ok: true, label: "CALLS at " + hex(inf.hook.off + FLASH) },
-        { ok: inf.profile !== "clutch" || inf.vinGate === "removed", neutral: inf.profile !== "clutch", label: inf.profile === "clutch" ? (inf.vinGate === "removed" ? "VIN lock removed" : "VIN lock present") : ("Trigger " + (inf.profile === "brake" ? "brake+accelerator" : "clutch+SET") + " (no VIN gate)") },
-        { ok: true, neutral: true, label: inf.profile === "clutch" ? ("Gauge " + (inf.gauge ? "on" : "off") + " · EEPROM persist") : "No gauge / no EEPROM" }
+        { ok: true, label: "Stub pod " + hex(inf.stubOff + FLASH) },
+        { ok: true, label: "CALLS pod " + hex(inf.hook.off + FLASH) },
+        { ok: inf.profile !== "clutch" || inf.vinGate === "removed", neutral: inf.profile !== "clutch", label: inf.profile === "clutch" ? (inf.vinGate === "removed" ? "blokada VIN usunięta" : "blokada VIN obecna") : ("Wyzwalacz " + (inf.profile === "brake" ? "hamulec+gaz" : "sprzęgło+SET") + " (bez bramki VIN)") },
+        { ok: true, neutral: true, label: inf.profile === "clutch" ? ("Gauge " + (inf.gauge ? "on" : "off") + " · zapis w EEPROM") : "Bez wskaźnika / bez EEPROM" }
       ];
       h += "<table class='plain' style='margin-top:8px'>" + mmc.map(function (c) {
         return "<tr><td style='width:26px'>" + (c.neutral ? "<span class='tag dim'>i</span>" : "<span class='tag " + (c.ok ? "ok" : "bad") + "'>" + (c.ok ? "ok" : "!") + "</span>") +
           "</td><td>" + esc(c.label) + "</td></tr>";
       }).join("") + "</table>";
     } else if (!S.lay.complete) {
-      h = "<div class='warnbox'>Checksum layout cannot be derived (bench/verify-off image) — installation disabled.</div>";
+      h = "<div class='warnbox'>Nie da się odtworzyć układu sum kontrolnych (plik stołowy / z wyłączoną weryfikacją) — instalacja zablokowana.</div>";
     } else if (!inf.free) {
-      h = "<div class='warnbox'>No erased region large enough for the stub.</div>";
+      h = "<div class='warnbox'>Brak skasowanego obszaru wystarczająco dużego na stub.</div>";
     } else {
       h = "<label class='opt' id='optG' style='display:block;padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer'>" +
-        "<input type='radio' name='g' " + (S.mmMode === "gauge" ? "checked" : "") + "> <b>With gauge toggle</b> — clutch + CANCEL cycles rpm / IAT / boost" +
-        "<div class='legend'>clutch + SET steps maps; tacho flashes 1000 / 2000 / 3000 rpm for the active map.</div></label>" +
+        "<input type='radio' name='g' " + (S.mmMode === "gauge" ? "checked" : "") + "> <b>Z przełączaniem wskaźnika</b> — sprzęgło + CANCEL przełącza obroty / IAT / doładowanie" +
+        "<div class='legend'>sprzęgło + SET przełącza mapy; obrotomierz mruga 1000 / 2000 / 3000 obr/min dla aktywnej mapy.</div></label>" +
         "<label class='opt' id='optN' style='display:block;padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer'>" +
-        "<input type='radio' name='g' " + (S.mmMode === "nogauge" ? "checked" : "") + "> <b>With gauge toggle</b> — clutch + SET steps maps, no IAT / boost" +
-        "<div class='legend'>gauge-capable build with the IAT / boost display off: clutch + SET steps maps, tacho flashes 1000 / 2000 / 3000 rpm.</div></label>" +
+        "<input type='radio' name='g' " + (S.mmMode === "nogauge" ? "checked" : "") + "> <b>Z przełączaniem wskaźnika</b> — sprzęgło + SET przełącza mapy, bez IAT / doładowania" +
+        "<div class='legend'>wersja ze wskaźnikiem, ale z wyłączonym podglądem IAT / doładowania: sprzęgło + SET przełącza mapy, obrotomierz mruga 1000 / 2000 / 3000 obr/min.</div></label>" +
         "<label class='opt' id='optB' style='display:block;padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer'>" +
-        "<input type='radio' name='g' " + (S.mmMode === "brake" ? "checked" : "") + "> <b>Brake + accelerator trigger</b> — for cars without any cruise stalk" +
-        "<div class='legend'>Brake + full throttle (TPS 100 %, limit 10000) steps the maps. Generated stub: 5 s startup guard, tacho flashes 1000/2000/3000 rpm, no stalk needed, no IAT / boost; saves the map to EEPROM slot 0x20 when the SW has the routine.</div></label>" +
-        "<div class='row' style='margin:8px 0'><label class='legend'>trigger bits (optional, full stub only): <input id='trigBits' size='18' placeholder='(SW default)' value='" + esc(S.triggerBits) + "'></label></div>" +
+        "<input type='radio' name='g' " + (S.mmMode === "brake" ? "checked" : "") + "> <b>Wyzwalacz hamulec + gaz</b> — do aut bez dźwigni tempomatu" +
+        "<div class='legend'>Hamulec + pełny gaz (TPS 100 %, limit 10000) przełącza mapy. Wygenerowany stub: 5 s blokady po starcie, obrotomierz mruga 1000/2000/3000 obr/min, nie trzeba dźwigni tempomatu, bez IAT / doładowania; zapisuje mapę do slotu 0x20 EEPROM, jeśli oprogramowanie ma tę procedurę.</div></label>" +
+        "<div class='row' style='margin:8px 0'><label class='legend'>bity wyzwalacza (opcjonalnie, tylko pełny stub): <input id='trigBits' size='18' placeholder='(domyślne dla SW)' value='" + esc(S.triggerBits) + "'></label></div>" +
         (S.mmMode === "brake"
-          ? "<div class='row' style='margin:6px 0'><label class='legend'>brake address <input id='brkAddr' size='8' placeholder='0xC1F6' value='" + esc(S.brakeAddr) + "'></label>" +
-            "<label class='legend' style='margin-left:10px'>throttle address <input id='thrAddr' size='8' placeholder='(SW default)' value='" + esc(S.throttleAddr) + "'></label>" +
-            "<label class='legend' style='margin-left:10px'>throttle limit <input id='thrLim' size='6' value='" + esc(S.throttleLimit) + "'></label></div>"
+          ? "<div class='row' style='margin:6px 0'><label class='legend'>adres hamulca <input id='brkAddr' size='8' placeholder='0xC1F6' value='" + esc(S.brakeAddr) + "'></label>" +
+            "<label class='legend' style='margin-left:10px'>adres gazu <input id='thrAddr' size='8' placeholder='(domyślne dla SW)' value='" + esc(S.throttleAddr) + "'></label>" +
+            "<label class='legend' style='margin-left:10px'>limit gazu <input id='thrLim' size='6' value='" + esc(S.throttleLimit) + "'></label></div>"
           : "") +
-        "<div class='note'>Both save the active map to <b>EEPROM byte 0x20</b> (reserved free byte on all EDC15) through the ECU's own routine.</div>" +
+        "<div class='note'>Obie wersje zapisują aktywną mapę do <b>bajtu 0x20 EEPROM</b> (wolny bajt zarezerwowany we wszystkich EDC15) przez własną procedurę sterownika.</div>" +
         (function () {
           var t = TRIGGER_TABLE[S.info && S.info.sw];
           if (!t || !t.setEncoded || S.mmMode === "brake") return "";
-          return "<div class='note'><b>Encoded SET supported.</b> This installer writes a custom stub that reads 0x" +
-            t.setEncoded.toString(16).toUpperCase() + " and accepts the encoded SET values <b>0x06</b> and <b>0x08</b>. " +
-            "You do not enter the value in a field. The gauge toggle uses the CANCEL signal at 0x" +
+          return "<div class='note'><b>Obsługiwany zakodowany SET.</b> Ten instalator zapisuje własny stub, który czyta 0x" +
+            t.setEncoded.toString(16).toUpperCase() + " i przyjmuje zakodowane wartości SET <b>0x06</b> oraz <b>0x08</b>. " +
+            "Wartości nie wpisuje się w żadne pole. Przełączanie wskaźnika korzysta z sygnału CANCEL pod 0x" +
             (t.cancel != null ? t.cancel.toString(16).toUpperCase() : "?") +
-            " (clutch at 0x" + ((t.bits && t.bits[0]) != null ? t.bits[0].toString(16).toUpperCase() : "?") +
-            "). Bench-test both buttons before road use.</div>";
+            " (sprzęgło pod 0x" + ((t.bits && t.bits[0]) != null ? t.bits[0].toString(16).toUpperCase() : "?") +
+            "). Przetestuj oba przyciski na stole przed jazdą.</div>";
         })() +
-        "<div class='row'><button id='btnInstall' class='primary'>Install multimap</button>" +
-        "<span class='tag'>stub " + (S.mmMode === "brake" ? 258 : MM.STUB_LEN) + " B</span><span class='tag'>free " + hex(inf.free.offset) + "</span></div>";
+        "<div class='row'><button id='btnInstall' class='primary'>Zainstaluj multimapę</button>" +
+        "<span class='tag'>stub " + (S.mmMode === "brake" ? 258 : MM.STUB_LEN) + " B</span><span class='tag'>wolne " + hex(inf.free.offset) + "</span></div>";
     }
     $("#mmBody").innerHTML = h;
     if ($("#trigBits")) $("#trigBits").oninput = function (e) { S.triggerBits = e.target.value; };
@@ -2672,7 +2858,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if ($("#optB")) $("#optB").onclick = function () { S.mmMode = "brake"; renderMultimap(); };
     if ($("#btnInstall")) $("#btnInstall").onclick = function () {
       try {
-        pushUndo("install multimap");
+        pushUndo("instalacja multimapy");
         var bits = (S.triggerBits || "").split(",").map(function (x) { return parseInt(x.trim(), 16); }).filter(function (x) { return isFinite(x); });
         var tbl = (TRIGGER_TABLE[S.info && S.info.sw] || {});
         var bb = [parseInt(S.brakeAddr, 16), parseInt(S.throttleAddr, 16)];
@@ -2684,16 +2870,16 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
           : { gauge: S.gauge, triggerBits: bits2, encodedSet: enc ? tbl.setEncoded : undefined,
               cancelAddress: enc ? (bits2 && bits2[1] != null ? bits2[1] : tbl.cancel) : undefined });
         var r = MM.install(S.buf, S.lay, opts);
-        log("multimap installed: stub " + hex(r.stubOff + FLASH) + ", CALLS at " + hex(r.hookOff + FLASH) +
-          ", trigger " + (r.profile === "brake" ? "brake+accelerator (no gauge, no EEPROM)" : (r.profile === "clutchset" ? "clutch+SET (no gauge, no EEPROM)" :
-            (enc ? "clutch+encoded SET (0x06/0x08)" : "clutch+SET") + ", gauge " + (S.gauge ? "on" : "off"))), "ok");
-        log("checksums resealed (" + r.checksumChanged + " changed)", "ok");
+        log("multimapa zainstalowana: stub " + hex(r.stubOff + FLASH) + ", CALLS pod " + hex(r.hookOff + FLASH) +
+          ", wyzwalacz " + (r.profile === "brake" ? "hamulec+gaz (bez wskaźnika, bez EEPROM)" : (r.profile === "clutchset" ? "sprzęgło+SET (bez wskaźnika, bez EEPROM)" :
+            (enc ? "sprzęgło+zakodowany SET (0x06/0x08)" : "sprzęgło+SET") + ", wskaźnik " + (S.gauge ? "wł." : "wył."))), "ok");
+        log("sumy kontrolne zapieczętowane ponownie (" + r.checksumChanged + " zmienionych)", "ok");
         S.info = MM.analyze(S.buf, S.lay); updateBadges(); renderMultimap(); renderFile();
-      } catch (e) { log("install failed: " + e.message, "err"); }
+      } catch (e) { log("instalacja nie powiodła się: " + e.message, "err"); }
     };
     if ($("#btnStripVin")) $("#btnStripVin").onclick = function () {
-      try { pushUndo("remove VIN lock"); MM.stripVin(S.buf, S.lay); log("VIN lock removed", "ok"); S.info = MM.analyze(S.buf, S.lay); updateBadges(); renderMultimap(); }
-      catch (e) { log("strip failed: " + e.message, "err"); }
+      try { pushUndo("usunięcie blokady VIN"); MM.stripVin(S.buf, S.lay); log("blokada VIN usunięta", "ok"); S.info = MM.analyze(S.buf, S.lay); updateBadges(); renderMultimap(); }
+      catch (e) { log("usuwanie nie powiodło się: " + e.message, "err"); }
     };
     renderCodeblocks();
   }
@@ -2703,37 +2889,37 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     var rows = banks.map(function (b) {
       var pct = Math.max(0, 100 - b.c3pct - b.ffpct);
       return "<tr><td>" + (b.label || b.name) + "</td><td class='mono'>DPP " + hex(b.dpp, 2) + "</td><td class='mono'>" + hex(b.off) + "</td>" +
-        "<td><div style='height:6px;background:#0b1017;border-radius:4px;width:120px'><i style='display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,#e5484d,#3fb950);width:" + pct.toFixed(1) + "%'></i></div></td>" +
-        "<td>" + pct.toFixed(1) + "% data</td><td>" + (b.empty ? "<span class='tag dim'>empty</span>" : (b.dpp === 0x3C ? "<span class='tag ok'>start</span>" : "<span class='tag info'>data</span>")) + "</td></tr>";
+        "<td><div style='height:6px;background:var(--s3);border-radius:4px;width:120px'><i style='display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--bad),var(--ok));width:" + pct.toFixed(1) + "%'></i></div></td>" +
+        "<td>" + pct.toFixed(1) + "% danych</td><td>" + (b.empty ? "<span class='tag dim'>puste</span>" : (b.dpp === 0x3C ? "<span class='tag ok'>start</span>" : "<span class='tag info'>dane</span>")) + "</td></tr>";
     }).join("");
     var opts = banks.map(function (b) {
       return "<option value='" + b.dpp + "'" + (b.empty ? " disabled" : "") + (b.dpp === 0x3C && !b.empty ? " selected" : "") + ">" +
-        b.name + " · DPP " + hex(b.dpp, 2) + (b.dpp === 0x3C ? " (start)" : "") + (b.empty ? " — empty" : "") + "</option>";
+        b.name + " · DPP " + hex(b.dpp, 2) + (b.dpp === 0x3C ? " (start)" : "") + (b.empty ? " — puste" : "") + "</option>";
     }).join("");
     var targets = banks.filter(function (b) { return b.dpp !== 0x3C; }).map(function (b) {
       return "<label style='margin-right:14px'><input type='checkbox' class='cbt' value='" + b.dpp + "' checked> " +
-        (b.label || b.name) + " (" + hex(b.dpp, 2) + ")" + (b.empty ? " — empty" : " — <b>has data</b>") + "</label>";
+        (b.label || b.name) + " (" + hex(b.dpp, 2) + ")" + (b.empty ? " — puste" : " — <b>zawiera dane</b>") + "</label>";
     }).join("");
-    $("#cbBody").innerHTML = "<h2>Codeblocks (DPP banks)</h2>" +
-      "<table class='plain'><thead><tr><th>Codeblock ID</th><th>DPP</th><th>File</th><th>Occupancy</th><th></th><th></th></tr></thead><tbody>" + rows + "</tbody></table>" +
-      "<div class='legend'>Codeblock IDs: <b>CB1 = automatic, CB2 = manual, CB3 = 4x4</b>. The ID byte is read at the codeblock AddressID. The stub selector RL1 order is different: 1 = DPP 0x34, 2 = DPP 0x38, 3 = DPP 0x3C.</div>" +
-      "<div class='note'>The ECU boots on <b>DPP 0x3C</b> (file 0x70000) on every image tested; the Map codeblock ID at that slot identifies the map/gearbox variant.</div>" +
-      "<div class='row' style='margin:8px 0'><label>Copy from</label><select id='cbSrc'>" + opts + "</select></div>" +
+    $("#cbBody").innerHTML = "<h2>Bloki kodu (banki DPP)</h2>" +
+      "<table class='plain'><thead><tr><th>ID bloku kodu</th><th>DPP</th><th>Plik</th><th>Zajętość</th><th></th><th></th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<div class='legend'>ID bloków kodu: <b>CB1 = automat, CB2 = manual, CB3 = 4x4</b>. Bajt ID czytany jest spod AddressID bloku kodu. Kolejność selektora RL1 w stubie jest inna: 1 = DPP 0x34, 2 = DPP 0x38, 3 = DPP 0x3C.</div>" +
+      "<div class='note'>Sterownik startuje na <b>DPP 0x3C</b> (plik 0x70000) we wszystkich sprawdzonych plikach; ID bloku kodu Map w tym slocie identyfikuje wariant mapy/skrzyni.</div>" +
+      "<div class='row' style='margin:8px 0'><label>Kopiuj z</label><select id='cbSrc'>" + opts + "</select></div>" +
       "<div class='row'>" + targets + "</div>" +
-      "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='cbForce'> allow overwriting populated codeblocks</label></div>" +
-      "<div class='warnbox'><b>Your responsibility.</b> Check the ECU coding with a diagnostic tool first; copy from the codeblock that belongs to the car. Empty slots are safe to fill.</div>" +
-      "<div class='row'><button id='btnClone' class='blue' " + (populated.length < 2 ? "disabled" : "") + ">Copy codeblock</button>" +
-      "<span class='tag'>" + populated.length + " of 3 populated</span></div>";
+      "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='cbForce'> pozwól nadpisywać zapełnione bloki kodu</label></div>" +
+      "<div class='warnbox'><b>Na Twoją odpowiedzialność.</b> Najpierw sprawdź kodowanie sterownika testerem; kopiuj z bloku kodu, który należy do tego auta. Puste sloty można bezpiecznie zapełnić.</div>" +
+      "<div class='row'><button id='btnClone' class='blue' " + (populated.length < 2 ? "disabled" : "") + ">Kopiuj blok kodu</button>" +
+      "<span class='tag'>" + populated.length + " z 3 zapełnione</span></div>";
     $("#btnClone").onclick = function () {
       var src = parseInt($("#cbSrc").value, 10);
       var tgs = $$(".cbt:checked").map(function (c) { return parseInt(c.value, 10); });
       try {
-        pushUndo("copy codeblock");
+        pushUndo("kopiowanie bloku kodu");
         var lines = MM.clone(S.buf, src, tgs, $("#cbForce").checked);
         if (S.lay.complete) MM.reseal(S.buf, S.lay);
         lines.forEach(function (l) { log(l, "ok"); });
         S.info = MM.analyze(S.buf, S.lay); updateBadges(); renderMultimap(); renderFile();
-      } catch (e) { log("copy failed: " + e.message, "err"); }
+      } catch (e) { log("kopiowanie nie powiodło się: " + e.message, "err"); }
     };
   }
 
@@ -2752,7 +2938,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     return anyDis ? "dis" : (allEn ? "en" : "other");
   }
   function renderDtc() {
-    if (!S.buf) { $("#dtcBody").innerHTML = "<div class='legend'>Open a file first.</div>"; return; }
+    if (!S.buf) { $("#dtcBody").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; return; }
     var sw = S.info.sw, data = (window.EDC_DTC || {})[sw], h = "";
     var f = S.dtcFilter.toLowerCase();
 
@@ -2769,22 +2955,22 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
           "<td class='mono'>" + esc(c) + "</td><td>" + esc(desc) + "</td>" +
           "<td><span class='dtcstate " + (anyDis ? "dis" : st) + "'>" + (anyDis ? "disabled" : st) + "</span></td></tr>";
       });
-      $("#dtcCount").textContent = codes.length + " codes · " + nSel + " selected";
+      $("#dtcCount").textContent = codes.length + " kodów · " + nSel + " selected";
       h += "<div class='note'><b>" + esc(data.part) + "</b> · " + esc(data.car || "") + " · " + esc(data.eng || "") +
-        "<br>Byte-exact disable records for this software; each code is patched in every codeblock copy and checksums are re-sealed.</div>";
-      h += "<div class='row' style='margin:8px 0'><button id='dtcApply' class='primary' " + (nSel ? "" : "disabled") + ">Disable selected</button>" +
-        "<button id='dtcRestore' class='ghost' " + (nSel ? "" : "disabled") + ">Restore selected</button></div>" +
-        "<div class='scroll'><table class='plain'><thead><tr><th></th><th>Code</th><th>Description</th><th>State</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+        "<br>Rekordy wyłączenia zgodne co do bajtu dla tego oprogramowania; każdy kod jest łatany w każdej kopii bloku kodu, a sumy kontrolne pieczętowane ponownie.</div>";
+      h += "<div class='row' style='margin:8px 0'><button id='dtcApply' class='primary' " + (nSel ? "" : "disabled") + ">Wyłącz zaznaczone</button>" +
+        "<button id='dtcRestore' class='ghost' " + (nSel ? "" : "disabled") + ">Przywróć zaznaczone</button></div>" +
+        "<div class='scroll'><table class='plain'><thead><tr><th></th><th>Kod</th><th>Opis</th><th>Stan</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
     } else {
-      h += "<div class='warnbox'>No byte-exact DTC capture for software <b>" + esc(sw || "?") + "</b>. " +
-        "Use the generic scan below (works on any EDC15P file) or the reference list at the bottom.</div>";
+      h += "<div class='warnbox'>Brak zrzutu DTC zgodnego co do bajtu dla oprogramowania <b>" + esc(sw || "?") + "</b>. " +
+        "Użyj uniwersalnego skanu poniżej (działa na dowolnym pliku EDC15P) albo listy referencyjnej na dole.</div>";
     }
 
     // ---- generic, value-located scan ----
-    h += "<div class='card' style='margin-top:12px'><div class='row'><b>Generic DTC scan</b>" +
-      "<button id='dtcScanBtn' class='blue small'>" + (S.dtcScan ? "Re-scan" : "Scan this file") + "</button>" +
-      "<span class='legend'>value-located records, every codeblock copy; lower confidence than a capture</span>" +
-      (S.dtcScan ? "<label style='margin-left:10px' class='legend'>show <select id='dtcConf'>" +
+    h += "<div class='card' style='margin-top:12px'><div class='row'><b>Uniwersalny skan DTC</b>" +
+      "<button id='dtcScanBtn' class='blue small'>" + (S.dtcScan ? "Skanuj ponownie" : "Skanuj ten plik") + "</button>" +
+      "<span class='legend'>rekordy lokalizowane po wartości, każda kopia bloku kodu; mniejsza pewność niż zrzut</span>" +
+      (S.dtcScan ? "<label style='margin-left:10px' class='legend'>pokaż <select id='dtcConf'>" +
         ["high", "review", "discovered", "all"].map(function (c) { return "<option value='" + c + "'" + (S.dtcConf === c ? " selected" : "") + ">" + c + "</option>"; }).join("") +
         "</select></label>" : "") + "</div>";
     if (S.dtcScan) {
@@ -2797,24 +2983,24 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       var grows = gen.map(function (e) {
         var st = dtcGenState(e), on = !!S.dtcScanSel[e.code];
         if (on) gSel++;
-        var tag = e.confidence === "high" ? "<span class='tag ok'>high</span>" :
-          (e.confidence === "review" ? "<span class='tag warn'>review</span>" : "<span class='tag dim'>discovered</span>");
+        var tag = e.confidence === "high" ? "<span class='tag ok'>wysoka</span>" :
+          (e.confidence === "review" ? "<span class='tag warn'>do sprawdzenia</span>" : "<span class='tag dim'>wykryte</span>");
         return "<tr class='" + (on ? "on" : "") + "'><td><input type='checkbox' class='gchk' data-c='" + e.code + "' " + (on ? "checked" : "") + "></td>" +
           "<td class='mono'>" + esc(e.code) + "</td><td>" + esc(e.desc || "") + "</td><td class='mono'>" + e.copies + "</td>" +
           "<td>" + tag + "</td><td><span class='dtcstate " + st + "'>" + st + "</span></td></tr>";
       }).join("");
       h += "<div class='row' style='margin:8px 0'>" +
-        "<button id='gApply' class='primary' " + (gSel ? "" : "disabled") + ">Disable selected</button>" +
-        "<button id='gRestore' class='ghost' " + (gSel ? "" : "disabled") + ">Restore selected</button>" +
-        "<span class='legend'>" + gen.length + " codes shown · " + gSel + " selected</span></div>" +
-        "<div class='scroll'><table class='plain'><thead><tr><th></th><th>Code</th><th>Description</th><th>Copies</th><th>Confidence</th><th>State</th></tr></thead><tbody>" +
+        "<button id='gApply' class='primary' " + (gSel ? "" : "disabled") + ">Wyłącz zaznaczone</button>" +
+        "<button id='gRestore' class='ghost' " + (gSel ? "" : "disabled") + ">Przywróć zaznaczone</button>" +
+        "<span class='legend'>" + gen.length + " kodów pokazanych · " + gSel + " selected</span></div>" +
+        "<div class='scroll'><table class='plain'><thead><tr><th></th><th>Kod</th><th>Opis</th><th>Kopie</th><th>Pewność</th><th>Stan</th></tr></thead><tbody>" +
         grows + "</tbody></table></div>";
-      h += "<div class='legend' style='margin-top:6px'>high = harvested master value matched byte-exactly; review = value equals the code word (filler-ambiguous); discovered = decoded from the file, verify on a bench before flashing.</div>";
+      h += "<div class='legend' style='margin-top:6px'>wysoka = wartość wzorcowa trafiona co do bajtu; do sprawdzenia = wartość równa słowu kodu (niejednoznaczna z wypełnieniem); wykryte = zdekodowane z pliku, sprawdź na stole przed wgraniem.</div>";
     }
     h += "</div>";
 
     if (!data) {
-      h += "<div class='scroll' style='margin-top:12px'><table class='plain'><thead><tr><th>VAG</th><th>P</th><th>Description</th></tr></thead><tbody>" +
+      h += "<div class='scroll' style='margin-top:12px'><table class='plain'><thead><tr><th>VAG</th><th>P</th><th>Opis</th></tr></thead><tbody>" +
         (window.EDC_DTC_DB || []).filter(function (r) {
           return !f || r.vag.indexOf(f) >= 0 || (r.p || "").toLowerCase().indexOf(f) >= 0 || (r.d || "").toLowerCase().indexOf(f) >= 0;
         }).map(function (r) {
@@ -2831,7 +3017,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       };
     });
     function applyCaptured(disable) {
-      pushUndo(disable ? "DTC disable" : "DTC restore");
+      pushUndo(disable ? "wyłączenie DTC" : "przywrócenie DTC");
       var n = 0;
       Object.keys(S.dtcSel).forEach(function (c) {
         var e = data.codes[c]; if (!e) return;
@@ -2842,7 +3028,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
         n++;
       });
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log((disable ? "disabled " : "restored ") + n + " DTC(s) (capture)", "ok");
+      log((disable ? "disabled " : "restored ") + n + " DTC (zrzut)", "ok");
       updateBadges(); renderDtc();
     }
     if ($("#dtcApply")) $("#dtcApply").onclick = function () { applyCaptured(true); };
@@ -2851,13 +3037,13 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if ($("#dtcConf")) $("#dtcConf").onchange = function (e) { S.dtcConf = e.target.value; renderDtc(); };
     $("#dtcScanBtn").onclick = function () {
       S.dtcConf = "high";
-      log("scanning for DTC records…");
+      log("szukanie rekordów DTC…");
       try {
         S.dtcScan = EDC_DTC_GEN.discover(S.buf, window.EDC_DTC_MASTER || {}, {});
         S.dtcScanSel = {};
-        log("generic scan: " + S.dtcScan.length + " codes", "ok");
+        log("skan uniwersalny: " + S.dtcScan.length + " codes", "ok");
         renderDtc();
-      } catch (e) { log("scan failed: " + e.message, "err"); }
+      } catch (e) { log("skanowanie nie powiodło się: " + e.message, "err"); }
     };
     $$(".gchk").forEach(function (chk) {
       chk.onchange = function () {
@@ -2866,7 +3052,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       };
     });
     function applyGen(disable) {
-      pushUndo(disable ? "DTC disable (generic)" : "DTC restore (generic)");
+      pushUndo(disable ? "wyłączenie DTC (uniwersalne)" : "przywrócenie DTC (uniwersalne)");
       var n = 0;
       Object.keys(S.dtcScanSel).forEach(function (c) {
         var e = (S.dtcScan || []).filter(function (x) { return x.code === c; })[0];
@@ -2875,7 +3061,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
         n += e.sites.length;
       });
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log((disable ? "disabled" : "restored") + " " + n + " DTC record site(s) (generic)", "ok");
+      log((disable ? "disabled" : "restored") + " " + n + " miejsc rekordów DTC (uniwersalnie)", "ok");
       updateBadges(); renderDtc();
     }
     if ($("#gApply")) $("#gApply").onclick = function () { applyGen(true); };
@@ -2884,7 +3070,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
   /* --------------------------------------------------------------- tools -- */
   function renderTools() {
-    if (!S.buf) { $("#toolsBody").innerHTML = "<div class='legend'>Open a file first.</div>"; return; }
+    if (!S.buf) { $("#toolsBody").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; return; }
     var h = "";
     // multi smoke limiters: duplicate the start-bank smoke limiter into the other banks
     var smoke = S.maps.filter(function (m) { return m.name === "Smoke limiter"; });
@@ -2907,44 +3093,44 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       });
     }
     var start = src ? [src] : [];
-    h += "<div class='card'><h2>Multi smoke limiters</h2>" +
-      "<div class='legend'>Duplicate the smoke limiter into the other calibration banks so every bank uses the same air-limited fuel ceiling.</div>";
+    h += "<div class='card'><h2>Ograniczniki dymienia (wszystkie banki)</h2>" +
+      "<div class='legend'>Powiela ogranicznik dymienia do pozostałych banków kalibracji, żeby każdy bank miał ten sam pułap dawki ograniczony powietrzem.</div>";
     if (!start.length) {
-      h += "<div class='warnbox'>No smoke limiter found in this file.</div>";
+      h += "<div class='warnbox'>Nie znaleziono ogranicznika dymienia w tym pliku.</div>";
     } else if (!plans.length) {
-      h += "<div class='warnbox'>The other banks are not parallel copies of the start bank (offsets out of range) — nothing to duplicate.</div>";
+      h += "<div class='warnbox'>Pozostałe banki nie są równoległymi kopiami banku startowego (przesunięcia poza zakresem) — nie ma czego powielać.</div>";
     } else {
-      h += "<table class='plain' style='margin:8px 0'><thead><tr><th>From</th><th>To</th><th>Size</th></tr></thead><tbody>" +
+      h += "<table class='plain' style='margin:8px 0'><thead><tr><th>Od</th><th>Do</th><th>Rozmiar</th></tr></thead><tbody>" +
         plans.map(function (p) { return "<tr><td class='mono'>" + hex(p.src) + "</td><td class='mono'>" + hex(p.dst) + "</td><td class='mono'>" + p.nx + "x" + p.ny + "</td></tr>"; }).join("") +
         "</tbody></table>" +
-        (skippedBanks.length ? "<div class='legend' style='margin:6px 0'>Left alone (bank holds a different layout): " + skippedBanks.map(function (b) { return hex(b); }).join(", ") + "</div>" : "") +
-        "<div class='row'><button id='toolsSmoke' class='blue'>Duplicate into the matching banks</button></div>";
+        (skippedBanks.length ? "<div class='legend' style='margin:6px 0'>Pominięte (bank ma inny układ): " + skippedBanks.map(function (b) { return hex(b); }).join(", ") + "</div>" : "") +
+        "<div class='row'><button id='toolsSmoke' class='blue'>Powiel do pasujących banków</button></div>";
     }
     h += "</div>";
 
     // EGR off
     var egr = S.maps.filter(function (m) { return /^EGR 01$/i.test(m.name); });
-    h += "<div class='card'><h2>EGR off</h2>" +
-      "<div class='legend'>Zero the EGR setpoint map in every codeblock. The valve is then never asked to open; the airflow path keeps working.</div>";
+    h += "<div class='card'><h2>Wyłączenie EGR</h2>" +
+      "<div class='legend'>Zeruje mapę zadaną EGR w każdym bloku kodu. Zawór nigdy nie dostaje polecenia otwarcia; tor przepływu powietrza działa dalej.</div>";
     if (!egr.length) {
-      h += "<div class='warnbox'>No EGR setpoint map (EGR 01) found in this file.</div>";
+      h += "<div class='warnbox'>Nie znaleziono mapy zadanej EGR (EGR 01) w tym pliku.</div>";
     } else {
-      h += "<div class='legend'>Found in " + egr.length + " bank(s): " + egr.map(function (m) { return hex(m.a); }).join(", ") + "</div>" +
-        "<div class='warnbox'>On some cars a closed EGR trips P0401 / P0402 (insufficient flow). Disable those codes in the DTC tab if needed, and check local emissions rules.</div>" +
-        "<div class='row' style='margin-top:8px'><button id='toolsEgr' class='blue'>Set EGR setpoint to 0</button></div>";
+      h += "<div class='legend'>Znaleziono w " + egr.length + " bankach: " + egr.map(function (m) { return hex(m.a); }).join(", ") + "</div>" +
+        "<div class='warnbox'>W części aut zamknięty EGR wywołuje P0401 / P0402 (zbyt mały przepływ). W razie potrzeby wyłącz te kody w zakładce DTC i sprawdź lokalne przepisy emisyjne.</div>" +
+        "<div class='row' style='margin-top:8px'><button id='toolsEgr' class='blue'>Ustaw wartość zadaną EGR na 0</button></div>";
     }
     h += "</div>";
     var mapLin = S.maps.filter(function (m) { return /^MAP linearization$/i.test(m.name); });
-    h += "<div class='card'><h2>MAP sensor range</h2>" +
-      "<div class='legend'>Rewrite the boost-sensor linearisation top point for a 3, 4 or 6 bar MAP sensor. The low point (sensor offset) is kept.</div>";
+    h += "<div class='card'><h2>Zakres czujnika MAP</h2>" +
+      "<div class='legend'>Przepisuje górny punkt linearyzacji czujnika doładowania pod czujnik MAP 3, 4 lub 6 bar. Dolny punkt (offset czujnika) zostaje bez zmian.</div>";
     if (!mapLin.length) {
-      h += "<div class='warnbox'>No MAP linearisation curve found in this file.</div>";
+      h += "<div class='warnbox'>Nie znaleziono krzywej linearyzacji czujnika MAP w tym pliku.</div>";
     } else {
-      h += "<div class='legend'>Curve: " + mapLin.map(function (m) {
+      h += "<div class='legend'>Krzywa: " + mapLin.map(function (m) {
         var lo = valAt(m, 0), hi = valAt(m, 1);
         return hex(m.a) + " " + fmtVal(lo) + " → " + fmtVal(hi) + " mbar";
       }).join(" · ") + "</div>" +
-        "<div class='warnbox'>Only fit this with the matching sensor. A wrong linearisation reads the wrong boost and drives the turbo to the wrong pressure.</div>" +
+        "<div class='warnbox'>Stosuj tylko z odpowiadającym czujnikiem. Zła linearyzacja daje błędny odczyt doładowania i prowadzi turbinę na złe ciśnienie.</div>" +
         "<div class='row' style='margin-top:8px'>" +
         [3, 4, 6].map(function (r) { return "<button class='blue small' data-mapbar='" + r + "'>" + r + " bar</button>"; }).join(" ") +
         "</div>";
@@ -2953,75 +3139,91 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
     var di = EDC_TUNING.n75Maps(S.maps);
     var sv = EDC_TUNING.svrlHits(S.buf);
-    h += "<div class='card'><h2>Rev limiter (SVRL)</h2>" +
+    h += "<div class='card'><h2>Ogranicznik obrotów (SVRL)</h2>" +
       "<div class='legend'>" + (sv.length
-        ? "SVRL block found " + sv.length + " time(s): " + sv.map(function (x) { return hex(x.addr) + " = " + x.rpm + " rpm"; }).join(" · ")
-        : "No SVRL block found in this file.") + " — stock is 5300 rpm on every image seen so far.</div>" +
+        ? "Znaleziono blok SVRL " + sv.length + " wystąpień: " + sv.map(function (x) { return hex(x.addr) + " = " + x.rpm + " rpm"; }).join(" · ")
+        : "Nie znaleziono bloku SVRL w tym pliku.") + " — fabrycznie to 5300 obr/min we wszystkich dotychczas widzianych plikach.</div>" +
       "<div class='row' style='margin-top:6px'><label>limit <input id='svRpm' size='6' value='" + (sv.length ? sv[0].rpm : "") + "'> rpm</label>" +
-      "<button id='svApply' class='blue small'" + (sv.length ? "" : " disabled") + ">Set rev limiter</button></div></div>";
+      "<button id='svApply' class='blue small'" + (sv.length ? "" : " disabled") + ">Ustaw ogranicznik obrotów</button></div></div>";
 
-    h += "<div class='card'><h2>Idle &amp; VNT (N75)</h2>" +
-      "<div class='legend'>Two edits that work together: <b>deep idle</b> — N75 100 % in the low-rpm / low-IQ corner — and " +
-      "<b>turbo choo</b> — N75 0 % on the zero-load column for the rpm rows below idle. " +
-      (di.length ? "Found " + di.length + " N75 map(s)." : "No N75 map found in this file.") + "</div>" +
-      "<div class='row' style='margin-top:6px'><label>deep idle: rpm ≤ <input id='diRpm' size='5' value='1000'></label>" +
-      "<label style='margin-left:10px'>IQ ≤ <input id='diIq' size='5' value='15'> mg</label></div>" +
-      "<div class='row' style='margin-top:6px'><label>turbo choo: rpm <input id='flMin' size='5' value='1150'> – <input id='flMax' size='5' value='3507'></label></div>" +
-      "<div class='row' style='margin-top:8px'><button id='ivBoth' class='primary small'" + (di.length ? "" : " disabled") + ">Enable both</button>" +
-      "<button id='diApply' class='ghost small'>Deep idle only</button>" +
-      "<button id='flApply' class='ghost small'>Turbo choo only</button></div>" +
-      "<div class='warnbox' style='margin-top:8px'>The regions don't overlap (idle corner vs zero-load column below idle). VNT cycles fully at zero load — check boost control and EGT on the car.</div></div>";
+    h += "<div class='card'><h2>Bieg jałowy i VNT (N75)</h2>" +
+      "<div class='legend'>Dwie zmiany działające razem: <b>głęboki bieg jałowy</b> — N75 100 % w narożniku niskich obrotów i małej dawki — oraz " +
+      "<b>turbo choo</b> — N75 0 % na kolumnie zerowego obciążenia dla wierszy obrotów poniżej biegu jałowego. " +
+      (di.length ? "Znaleziono " + di.length + " " + plural(di.length, "mapę N75", "mapy N75", "map N75") + "." : "Nie znaleziono mapy N75 w tym pliku.") + "</div>" +
+      "<div class='row' style='margin-top:6px'><label>głęboki bieg jałowy: obr/min ≤ <input id='diRpm' size='5' value='1000'></label>" +
+      "<label style='margin-left:10px'>dawka IQ ≤ <input id='diIq' size='5' value='15'> mg</label></div>" +
+      "<div class='row' style='margin-top:6px'><label>turbo choo: obr/min <input id='flMin' size='5' value='1150'> – <input id='flMax' size='5' value='3507'></label></div>" +
+      "<div class='row' style='margin-top:8px'><button id='ivBoth' class='primary small'" + (di.length ? "" : " disabled") + ">Włącz oba</button>" +
+      "<button id='diApply' class='ghost small'>Tylko głęboki bieg jałowy</button>" +
+      "<button id='flApply' class='ghost small'>Tylko turbo choo</button></div>" +
+      "<div class='warnbox' style='margin-top:8px'>Obszary nie nachodzą na siebie (narożnik biegu jałowego kontra kolumna zerowego obciążenia poniżej biegu jałowego). VNT pracuje pełnym skokiem przy zerowym obciążeniu — sprawdź sterowanie doładowaniem i EGT na aucie.</div></div>";
 
-    h += "<div class='card'><h2>MAF / airmass scaling</h2>" +
-      "<div class='legend'>Scale the airmass correction maps (MAF by temperature, airmass backup). Useful after a MAF housing change.</div>" +
-      "<div class='row' style='margin-top:6px'><label>factor <input id='amPct' size='5' value='10'> %</label>" +
-      "<button id='amApply' class='blue small'>Scale airmass maps</button><span id='amInfo' class='legend'></span></div></div>";
+    h += "<div class='card'><h2>Skalowanie MAF / masy powietrza</h2>" +
+      "<div class='legend'>Skaluje mapy korekcji masy powietrza (MAF wg temperatury, zapasowa masa powietrza). Przydatne po zmianie obudowy przepływomierza.</div>" +
+      "<div class='row' style='margin-top:6px'><label>współczynnik <input id='amPct' size='5' value='10'> %</label>" +
+      "<button id='amApply' class='blue small'>Skaluj mapy masy powietrza</button><span id='amInfo' class='legend'></span></div></div>";
 
     var banks = MM.banks ? MM.banks(S.buf) : [];
-    h += "<div class='card'><h2>Codeblock sync</h2>" +
-      "<div class='legend'>Copy every map of one bank into the other banks that carry the same map (name, size, scaling).</div>" +
+    h += "<div class='card'><h2>Synchronizacja bloków kodu</h2>" +
+      "<div class='legend'>Kopiuje każdą mapę z jednego banku do pozostałych banków, które mają tę samą mapę (nazwa, rozmiar, skalowanie).</div>" +
       "<div class='row' style='margin-top:6px'><select id='cbSrc'>" +
       [0x30, 0x34, 0x38, 0x3C].map(function (dp) { return "<option value='" + dp + "'>DPP 0x" + dp.toString(16) + "</option>"; }).join("") +
-      "</select><button id='cbSync' class='blue small'>Sync maps from this bank</button><span id='cbInfo' class='legend'></span></div></div>";
+      "</select><button id='cbSync' class='blue small'>Synchronizuj mapy z tego banku</button><span id='cbInfo' class='legend'></span></div></div>";
 
-    h += "<div class='card'><h2>Calculators</h2>" +
-      "<div class='legend'>Rough estimates: torque from injected quantity (43 MJ/kg, 4π), air at λ=1, MAF from rpm/cylinders.</div>" +
+    // SOI / kat wtrysku - mapy udostepnione przez silnik, wczesniej bez UI
+    var soi = EDC_TUNING.soiMaps(S.maps);
+    h += "<div class='card'><h2>Kąt wtrysku (SOI)</h2>" +
+      "<div class='legend'>Przesuwa wszystkie mapy początku wtrysku o zadaną wartość. " +
+      "Dodatnia wartość to wcześniejszy wtrysk (więcej wyprzedzenia), ujemna to późniejszy.</div>" +
+      (soi.length
+        ? "<div class='legend' style='margin:6px 0'>Znaleziono " + soi.length + " map SOI: " +
+            esc(soi.map(function (m) { return m.name || hex(m.a); }).join(", ")) + "</div>" +
+          "<div class='row' style='margin-top:6px'><label>przesunięcie <input id='soiDeg' size='5' value='1'> °OWK</label>" +
+          "<button id='soiApply' class='blue small'>Przesuń mapy SOI</button>" +
+          "<span id='soiInfo' class='legend'></span></div>" +
+          "<div class='warnbox' style='margin-top:8px'>Wyprzedzenie wtrysku mocno wpływa na ciśnienie spalania, " +
+          "hałas pracy i emisję NOx. Zmieniaj małymi krokami i kontroluj EGT oraz pracę silnika na zimno.</div>"
+        : "<div class='warnbox'>W tym pliku nie znaleziono map SOI (początku wtrysku).</div>") +
+      "</div>";
+
+    h += "<div class='card'><h2>Kalkulatory</h2>" +
+      "<div class='legend'>Szacunki zgrubne: moment z dawki paliwa (43 MJ/kg, 4π), powietrze przy λ=1, MAF z obrotów i liczby cylindrów.</div>" +
       "<div class='row' style='margin-top:6px'>" +
-      "<label>IQ <input id='cIq' value='55' size='5'> mg/st</label>" +
-      "<label style='margin-left:10px'>rpm <input id='cRpm' value='1900' size='6'></label>" +
-      "<label style='margin-left:10px'>cyl <input id='cCyl' value='4' size='3'></label>" +
+      "<label>dawka IQ <input id='cIq' value='55' size='5'> mg/st</label>" +
+      "<label style='margin-left:10px'>obr/min <input id='cRpm' value='1900' size='6'></label>" +
+      "<label style='margin-left:10px'>cyl. <input id='cCyl' value='4' size='3'></label>" +
       "<label style='margin-left:10px'>η <input id='cEta' value='38' size='3'> %</label></div>" +
       "<div id='cOut' class='note' style='margin-top:8px'></div></div>";
 
     var immo = MM.immoHits(S.buf);
-    h += "<div class='card'><h2>Immobiliser</h2>" +
-      "<div class='legend'>Switch the immobiliser release off in the calibration banks (0x01 → 0xFF per bank). Found from the supplied immo-off image.</div>";
+    h += "<div class='card'><h2>Immobilizer</h2>" +
+      "<div class='legend'>Wyłącza zwolnienie immobilizera w bankach kalibracji (0x01 → 0xFF w każdym banku). Ustalone na podstawie dostarczonego pliku z wyłączonym immo.</div>";
     if (!immo.length) {
-      h += "<div class='warnbox'>No immobiliser switch record found in this file.</div>";
+      h += "<div class='warnbox'>Nie znaleziono rekordu przełącznika immobilizera w tym pliku.</div>";
     } else {
-      h += "<div class='legend'>Record(s): " + immo.map(function (x) { return hex(x.off) + " <b>" + x.state + "</b>"; }).join(" · ") + "</div>" +
-        "<div class='warnbox'>Immo off is for off-road / competition use: the ECU starts without the cluster releasing it. It does not fix a missing key or a faulty cluster.</div>" +
-        "<div class='row' style='margin-top:8px'><button id='immoOff' class='blue small'>Switch off</button>" +
-        "<button id='immoOn' class='ghost small'>Restore on</button></div>";
+      h += "<div class='legend'>Rekordy: " + immo.map(function (x) { return hex(x.off) + " <b>" + x.state + "</b>"; }).join(" · ") + "</div>" +
+        "<div class='warnbox'>Wyłączenie immobilizera jest do użytku poza drogami publicznymi / sportowego: sterownik startuje bez zwolnienia przez licznik. Nie zastąpi brakującego kluczyka ani nie naprawi uszkodzonego licznika.</div>" +
+        "<div class='row' style='margin-top:8px'><button id='immoOff' class='blue small'>Wyłącz</button>" +
+        "<button id='immoOn' class='ghost small'>Przywróć włączony</button></div>";
     }
     h += "</div>";
     $("#toolsBody").innerHTML = h;
 
     if ($("#toolsSmoke")) $("#toolsSmoke").onclick = function () {
-      pushUndo("multi smoke limiters");
+      pushUndo("ograniczniki dymienia");
       var n = 0;
       plans.forEach(function (p) {
         for (var i = 0; i < p.len; i++) S.buf[p.dst + i] = S.buf[p.src + i];
         n += p.len;
       });
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("smoke limiter duplicated: " + plans.length + " bank(s), " + n + " bytes", "ok");
+      log("ogranicznik dymienia powielony: " + plans.length + " banków, " + n + " bajtów", "ok");
       updateBadges(); renderTools();
     };
     $$("[data-mapbar]").forEach(function (b) {
       b.onclick = function () {
         var range = parseInt(b.dataset.mapbar, 10);
-        pushUndo("MAP sensor " + range + " bar");
+        pushUndo("Czujnik MAP " + range + " bar");
         var n = 0;
         mapLin.forEach(function (m) {
           var last = m.nx * m.ny - 1;
@@ -3029,69 +3231,88 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
           n++;
         });
         if (S.lay.complete) MM.reseal(S.buf, S.lay);
-        log("MAP linearisation set to " + range + " bar (" + n + " curve(s))", "ok");
+        log("linearyzacja MAP ustawiona na " + range + " bar (" + n + " krzywych)", "ok");
         updateBadges(); renderTools();
       };
     });
     if ($("#diApply")) $("#diApply").onclick = function () {
       var rpm = parseFloat($("#diRpm").value) || 1000, iq = parseFloat($("#diIq").value);
       if (!isFinite(iq)) iq = 15;
-      pushUndo("deep idle");
+      pushUndo("głęboki bieg jałowy");
       var r = EDC_TUNING.deepIdle(S.buf, S.maps, rpm, iq);
-      if (!r.maps) { log("no N75 map found", "err"); return; }
+      if (!r.maps) { log("nie znaleziono mapy N75", "err"); return; }
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("deep idle: N75 = 100% at " + r.cells + " cell(s) in " + r.maps + " map(s) (rpm ≤ " + rpm + ", IQ ≤ " + iq + " mg)", "ok");
+      log("głęboki bieg jałowy: N75 = 100% przy " + r.cells + " komórek w " + r.maps + " map (obr/min ≤ " + rpm + ", IQ ≤ " + iq + " mg)", "ok");
       updateBadges(); renderTools();
     };
     if ($("#flApply")) $("#flApply").onclick = function () {
       var lo = parseFloat($("#flMin").value) || 1150, hi = parseFloat($("#flMax").value) || 3507;
-      pushUndo("vnt flutter");
+      pushUndo("trzepotanie VNT");
       var r = EDC_TUNING.vntFlutter(S.buf, S.maps, lo, hi);
-      if (!r.maps) { log("no N75 map found", "err"); return; }
+      if (!r.maps) { log("nie znaleziono mapy N75", "err"); return; }
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("turbo choo: N75 0% at " + r.cells + " cell(s) in " + r.maps + " map(s), " + r.rows + " rpm rows (" + lo + "–" + hi + ")", "ok");
+      log("turbo choo: N75 0% przy " + r.cells + " komórek w " + r.maps + " map, " + r.rows + " wierszy obrotów (" + lo + "–" + hi + ")", "ok");
       updateBadges(); renderTools();
     };
     if ($("#svApply")) $("#svApply").onclick = function () {
       var rpm = parseFloat($("#svRpm").value);
       if (!isFinite(rpm)) return;
-      pushUndo("rev limiter");
+      pushUndo("ogranicznik obrotów");
       var r = EDC_TUNING.setSvrl(S.buf, rpm);
-      if (!r.sites) { log("no SVRL block found", "err"); return; }
+      if (!r.sites) { log("nie znaleziono bloku SVRL", "err"); return; }
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("rev limiter: " + r.rpm + " rpm at " + r.changed + " of " + r.sites + " site(s)", "ok");
+      log("ogranicznik obrotów: " + r.rpm + " obr/min przy " + r.changed + " z " + r.sites + " miejsc", "ok");
       updateBadges(); renderTools();
     };
     if ($("#ivBoth")) $("#ivBoth").onclick = function () {
       var rpm = parseFloat($("#diRpm").value) || 1000, iq = parseFloat($("#diIq").value); if (!isFinite(iq)) iq = 15;
       var lo = parseFloat($("#flMin").value) || 1150, hi = parseFloat($("#flMax").value) || 3507;
-      pushUndo("idle + vnt");
+      pushUndo("bieg jałowy + VNT");
       var r = EDC_TUNING.idleVnt(S.buf, S.maps, { idleRpm: rpm, idleIq: iq, flutterRpmMin: lo, flutterRpmMax: hi });
-      if (!r.maps) { log("no N75 map found", "err"); return; }
+      if (!r.maps) { log("nie znaleziono mapy N75", "err"); return; }
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("idle + VNT: deep idle " + r.deepIdle.cells + " cell(s) at 100 %, turbo choo " + r.flutter.cells +
-        " cell(s) at 0 % (" + r.flutter.rows + " rows, " + lo + "–" + hi + " rpm)", "ok");
+      log("bieg jałowy + VNT: głęboki bieg jałowy " + r.deepIdle.cells + " komórek na 100 %, turbo choo " + r.flutter.cells +
+        " komórek na 0 % (" + r.flutter.rows + " wierszy, " + lo + "–" + hi + " rpm)", "ok");
       updateBadges(); renderTools();
     };
     if ($("#amApply")) $("#amApply").onclick = function () {
       var pct = parseFloat($("#amPct").value) || 0;
       if (!pct) return;
-      pushUndo("airmass scale");
+      pushUndo("skalowanie masy powietrza");
       var r = EDC_TUNING.scaleAirMass(S.buf, S.maps, pct);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("airmass scaled " + pct + "%: " + r.changed + " cells in " + r.maps + " map(s)", "ok");
+      log("masa powietrza przeskalowana " + pct + "%: " + r.changed + " komórek w " + r.maps + " map", "ok");
       updateBadges(); renderTools();
     };
     if ($("#cbSync")) $("#cbSync").onclick = function () {
       var src = parseInt($("#cbSrc").value, 10);
       var pairs = EDC_TUNING.syncTargets(S.maps, src);
-      if (!pairs.length) { log("no matching maps to sync from that bank", "err"); return; }
-      pushUndo("codeblock sync");
+      if (!pairs.length) { log("brak pasujących map do synchronizacji z tego banku", "err"); return; }
+      pushUndo("synchronizacja bloków kodu");
       var cells = EDC_TUNING.syncMaps(S.buf, pairs);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("codeblock sync: " + pairs.length + " map(s), " + cells + " cells", "ok");
+      log("synchronizacja bloków kodu: " + pairs.length + " map, " + cells + " komórek", "ok");
       updateBadges(); renderTools();
     };
+    if (soi.length) $("#soiApply").onclick = function () {
+      var d = parseFloat(($("#soiDeg").value || "").replace(",", "."));
+      if (!isFinite(d) || d === 0) { log("podaj przesunięcie różne od zera", "err"); return; }
+      pushUndo("przesunięcie SOI");
+      var cells = 0;
+      soi.forEach(function (m) {
+        var total = m.nx * m.ny;
+        for (var i = 0; i < total; i++) {
+          var raw = u16(S.buf, m.a + 2 * i);
+          var nr = rawFromVal(m, valAt(m, i) + d);
+          if (nr !== raw) { setU16(S.buf, m.a + 2 * i, nr); cells++; }
+        }
+      });
+      if (!cells) { log("mapy SOI bez zmian", "err"); S.undoStack.pop(); updateUndoButtons(); return; }
+      if (S.lay.complete) MM.reseal(S.buf, S.lay);
+      log("SOI przesunięte o " + d + " °OWK: " + soi.length + " map, " + cells + " komórek", "ok");
+      updateBadges(); renderTools();
+    };
+
     function calcUpdate() {
       if (!$("#cOut")) return;
       var iq = parseFloat($("#cIq").value) || 0, rpm = parseFloat($("#cRpm").value) || 0;
@@ -3100,57 +3321,57 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       var kw = nm * rpm * 2 * Math.PI / 60 / 1000;
       var air = iq * 14.5;
       var maf = air * (rpm / 2 / 60) * cyl * 3600 * 1e-6;
-      $("#cOut").innerHTML = "Torque ≈ <b>" + nm.toFixed(0) + " Nm</b> · Power ≈ <b>" + kw.toFixed(0) +
-        " kW / " + (kw * 1.341).toFixed(0) + " hp</b> · air at λ=1 ≈ <b>" + air.toFixed(1) +
-        " mg/st</b> · MAF ≈ <b>" + maf.toFixed(0) + " kg/h</b>";
+      $("#cOut").innerHTML = "Moment ≈ <b>" + nm.toFixed(0) + " Nm</b> · Moc ≈ <b>" + kw.toFixed(0) +
+        " kW / " + (kw * 1.341).toFixed(0) + " KM</b> · powietrze przy λ=1 ≈ <b>" + air.toFixed(1) +
+        " mg/wtr.</b> · MAF ≈ <b>" + maf.toFixed(0) + " kg/h</b>";
     }
     ["cIq", "cRpm", "cCyl", "cEta"].forEach(function (id) {
       if ($("#" + id)) $("#" + id).oninput = calcUpdate;
     });
     calcUpdate();
     if ($("#immoOff")) $("#immoOff").onclick = function () {
-      pushUndo("immo off");
+      pushUndo("immo wyłączone");
       var r = MM.immoSet(S.buf, true);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("immobiliser switched off: " + r.changed + " of " + r.records + " record(s)", "ok");
+      log("immobilizer wyłączony: " + r.changed + " z " + r.records + " rekordów", "ok");
       updateBadges(); renderTools();
     };
     if ($("#immoOn")) $("#immoOn").onclick = function () {
-      pushUndo("immo on");
+      pushUndo("immo włączone");
       var r = MM.immoSet(S.buf, false);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("immobiliser restored: " + r.changed + " of " + r.records + " record(s)", "ok");
+      log("immobilizer przywrócony: " + r.changed + " z " + r.records + " rekordów", "ok");
       updateBadges(); renderTools();
     };
     if ($("#toolsEgr")) $("#toolsEgr").onclick = function () {
-      pushUndo("EGR off");
+      pushUndo("wyłączenie EGR");
       var n = 0;
       egr.forEach(function (m) {
         for (var i = 0; i < m.nx * m.ny; i++) setU16(S.buf, m.a + 2 * i, 0);
         n += m.nx * m.ny;
       });
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("EGR setpoint zeroed: " + egr.length + " map(s), " + n + " cells", "ok");
+      log("wartość zadana EGR wyzerowana: " + egr.length + " map, " + n + " komórek", "ok");
       updateBadges(); renderTools();
     };
   }
 
   /* ------------------------------------------------------------- compare -- */
   function renderCompare() {
-    if (!S.buf) { $("#cmpBody").innerHTML = "<div class='legend'>Open a file first.</div>"; return; }
-    var h = "<div class='row'><b>Reference image</b><button id='cmpLoad' class='blue small'>Load reference .bin</button>";
-    if (S.ref) h += "<span class='tag info'>" + esc(S.refName) + "</span><button id='cmpClear' class='ghost small'>clear</button>";
+    if (!S.buf) { $("#cmpBody").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; return; }
+    var h = "<div class='row'><b>Plik odniesienia</b><button id='cmpLoad' class='blue small'>Wczytaj plik odniesienia .bin</button>";
+    if (S.ref) h += "<span class='tag info'>" + esc(S.refName) + "</span><button id='cmpClear' class='ghost small'>wyczyść</button>";
     h += "</div>";
     if (!S.ref) {
-      h += "<div class='note' style='margin-top:10px'>Load a second image (for example the stock read) to see which maps were changed and by how much. Both files are compared in the browser; nothing is uploaded.</div>";
+      h += "<div class='note' style='margin-top:10px'>Wczytaj drugi plik (na przykład odczyt fabryczny), żeby zobaczyć, które mapy zmieniono i o ile. Oba pliki porównywane są w przeglądarce; nic nie jest wysyłane.</div>";
     } else if (S.ref.length !== S.buf.length) {
-      h += "<div class='warnbox'>The reference is " + S.ref.length + " bytes, the open file " + S.buf.length + " — not comparable.</div>";
+      h += "<div class='warnbox'>Plik odniesienia ma " + S.ref.length + " bajtów, otwarty plik " + S.buf.length + " — nie da się porównać.</div>";
     } else {
       var bytes = 0, runs = 0, inRun = false;
       for (var i = 0; i < S.buf.length; i++) {
         if (S.buf[i] !== S.ref[i]) { bytes++; if (!inRun) { runs++; inRun = true; } } else inRun = false;
       }
-      h += "<div class='note' style='margin-top:10px'><b>" + bytes.toLocaleString() + "</b> bytes differ across <b>" + runs + "</b> region(s).</div>";
+      h += "<div class='note' style='margin-top:10px'><b>" + bytes.toLocaleString() + "</b> bajtów różni się w <b>" + runs + "</b> obszarach.</div>";
       var rows = [];
       S.maps.forEach(function (m) {
         if (m.source === "structural" || !m.name) return;
@@ -3163,12 +3384,12 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
         if (changed) rows.push({ name: m.name, changed: changed, cells: m.nx * m.ny, maxd: maxd, a: m.a, u: m.u || "" });
       });
       rows.sort(function (a, b) { return b.changed - a.changed; });
-      h += "<table class='plain'><thead><tr><th>Map</th><th>Cells changed</th><th>Max Δ</th><th>Address</th></tr></thead><tbody>" +
+      h += "<table class='plain'><thead><tr><th>Mapa</th><th>Zmienione komórki</th><th>Max Δ</th><th>Adres</th></tr></thead><tbody>" +
         rows.slice(0, 60).map(function (r) {
           return "<tr><td>" + esc(r.name) + "</td><td class='mono'>" + r.changed + " / " + r.cells + "</td><td class='mono'>" +
             (r.maxd >= 100 ? r.maxd.toFixed(0) : r.maxd.toFixed(3)) + " " + esc(r.u) + "</td><td class='mono'>" + hex(r.a) + "</td></tr>";
         }).join("") + "</tbody></table>";
-      if (rows.length > 60) h += "<div class='legend'>showing the 60 most-changed of " + rows.length + " maps</div>";
+      if (rows.length > 60) h += "<div class='legend'>pokazano 60 najbardziej zmienionych z " + rows.length + " map</div>";
     }
     $("#cmpBody").innerHTML = h;
     if ($("#cmpLoad")) $("#cmpLoad").onclick = function () {
@@ -3177,7 +3398,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
       inp.onchange = function () {
         var f = inp.files && inp.files[0]; if (!f) return;
         var r = new FileReader();
-        r.onload = function () { S.ref = new Uint8Array(r.result); S.refName = f.name; log("reference loaded: " + f.name); renderCompare(); };
+        r.onload = function () { S.ref = new Uint8Array(r.result); S.refName = f.name; log("wczytano plik odniesienia: " + f.name); renderCompare(); };
         r.readAsArrayBuffer(f);
       };
       inp.click();
@@ -3187,46 +3408,46 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
   /* ---------------------------------------------------------------- defs -- */
   function renderDefs() {
-    if (!S.buf) { $("#defsBody").innerHTML = "<div class='legend'>Open an image first.</div>"; return; }
-    var h = "<div class='row' style='margin-bottom:10px'><b>Definition pack (.edcdef)</b>" +
-      "<button id='defOpen' class='blue small'>Open .edcdef…</button>" +
+    if (!S.buf) { $("#defsBody").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; return; }
+    var h = "<div class='row' style='margin-bottom:10px'><b>Paczka definicji (.edcdef)</b>" +
+      "<button id='defOpen' class='blue small'>Otwórz .edcdef…</button>" +
       "<label style='margin-left:12px' class='legend'><input type='checkbox' id='defEdit'" + (S.defsEdit ? " checked" : "") +
-      "> enable editing (no checksum sealing)</label>" +
-      (S.defFile ? "<span class='tag info'>" + esc(S.defFile.name) + "</span><button id='defClear' class='ghost small'>clear</button>" : "") +
+      "> włącz edycję (bez pieczętowania sum)</label>" +
+      (S.defFile ? "<span class='tag info'>" + esc(S.defFile.name) + "</span><button id='defClear' class='ghost small'>wyczyść</button>" : "") +
       "</div>";
     if (!S.defs) {
-      h += "<div class='note'>The suite's own definition packs are text files (<code>.edcdef</code>). Open one to edit families the EDC15P engines can't handle (Simos18, EDC15M…). Values are written at the definition's byte offsets; <b>checksums for those families are not implemented</b> — seal the file with the family's own tool.</div>";
+      h += "<div class='note'>Własne paczki definicji tego pakietu to pliki tekstowe (<code>.edcdef</code>). Otwórz jedną z nich, żeby edytować rodziny, których silniki EDC15P nie obsługują (Simos18, EDC15M…). Wartości zapisywane są pod przesunięciami bajtowymi z definicji; <b>sumy kontrolne dla tych rodzin nie są zaimplementowane</b> — zapieczętuj plik narzędziem właściwym dla tej rodziny.</div>";
       $("#defsBody").innerHTML = h;
       bindDefs();
       return;
     }
     var def = S.defSel || window.EDC_DEFS.match(S.defs, S.buf);
     S.defSel = def;
-    h += "<div class='legend'>" + S.defs.length + " definition(s) · selected: <b>" + esc(def ? (def.name || def.id || def.file) : "none matched") + "</b></div>";
+    h += "<div class='legend'>" + S.defs.length + " definicji · wybrana: <b>" + esc(def ? (def.name || def.id || def.file) : "brak trafień") + "</b></div>";
     h += "<div class='row' style='margin:8px 0'><select id='defSel' style='max-width:520px'>" +
       S.defs.map(function (d, i) {
         return "<option value='" + i + "'" + (d === def ? " selected" : "") + ">" +
           esc((d.ecu ? d.ecu + " " : "") + (d.name || d.id || d.file)) + " — " + d.objects.length + " objects</option>";
       }).join("") + "</select>" +
-      "<span class='pill'>checksums: external</span></div>";
+      "<span class='pill'>sumy kontrolne: zewnętrzne</span></div>";
     if (!def) {
-      h += "<div class='warnbox'>No definition in this pack matches the open image (software / project id not found). Pick one manually above if you know it.</div>";
+      h += "<div class='warnbox'>Żadna definicja z tej paczki nie pasuje do otwartego pliku (nie znaleziono wersji oprogramowania / id projektu). Jeśli wiesz która, wybierz ją ręcznie powyżej.</div>";
     } else if (!window.EDC_DEFS.supported(def)) {
-      h += "<div class='warnbox'>This pack uses the <b>" + esc(def.format) + "</b> container (reference hex / pointer slots), which this editor does not parse. Only the tab-separated <code>#!objects</code> format is supported.</div>";
+      h += "<div class='warnbox'>Ta paczka używa formatu <b>" + esc(def.format) + "</b> kontener (hex referencyjny / sloty wskaźników), którego ten edytor nie parsuje. Obsługiwany jest wyłącznie format <code>#!objects</code> rozdzielany tabulatorami.</div>";
     } else {
       var f = S.defFilter.toLowerCase();
       var objs = def.objects.filter(function (o) {
         return !f || (o.label || "").toLowerCase().indexOf(f) >= 0 || (o.sym || "").toLowerCase().indexOf(f) >= 0;
       });
-      h += "<div class='row'><input type='search' id='defFilter' placeholder='Filter maps…' value='" + esc(S.defFilter) + "' style='width:260px'>" +
-        "<span class='legend'>" + objs.length + " of " + def.objects.length + " objects</span></div>";
+      h += "<div class='row'><input type='search' id='defFilter' placeholder='Szukaj mapy…' value='" + esc(S.defFilter) + "' style='width:260px'>" +
+        "<span class='legend'>" + objs.length + " z " + def.objects.length + " obiektów</span></div>";
       h += "<div class='maps' style='margin-top:10px'><div class='maplist'>" +
         objs.slice(0, 1200).map(function (o) {
           var idx = def.objects.indexOf(o);
           return "<div class='maprow" + (S.defObj === idx ? " on" : "") + "' data-do='" + idx + "'>" +
             "<span class='n'>" + esc(o.label || o.sym || "object") + "</span>" +
             "<span class='m'>0x" + o.addr.toString(16).toUpperCase() + " · " + o.nx + "x" + o.ny + " · " + esc(o.units || "") + "</span></div>";
-        }).join("") + "</div><div class='editor' id='defEditor'>Select an object.</div></div>";
+        }).join("") + "</div><div class='editor' id='defEditor'>Wybierz obiekt.</div></div>";
     }
     $("#defsBody").innerHTML = h;
     bindDefs(def);
@@ -3245,9 +3466,9 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
             S.defs = window.EDC_DEFS.parse(String(r.result));
             S.defFile = { name: file.name };
             S.defSel = null; S.defObj = null; S.defFilter = "";
-            log("definition pack loaded: " + file.name + " (" + S.defs.length + " definition(s))", "ok");
+            log("wczytano paczkę definicji: " + file.name + " (" + S.defs.length + " definicji)", "ok");
             renderDefs();
-          } catch (e) { log("definition parse failed: " + e.message, "err"); }
+          } catch (e) { log("błąd parsowania definicji: " + e.message, "err"); }
         };
         r.readAsText(file);
       };
@@ -3273,8 +3494,8 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     if (yo) { ys = []; for (var r = 0; r < ny; r++) ys.push(D.realAt(S.buf, yo, r)); }
     var h = "<div class='row'><b>" + esc(o.label || o.sym) + "</b><span class='spacer'></span><span class='tag info'>" + esc(o.vtype) + "</span></div>" +
       "<div class='legend' style='margin:6px 0'>0x" + o.addr.toString(16).toUpperCase() + " · " + nx + "x" + ny +
-      " · " + esc(o.units || "-") + " · fac " + o.corr + " off " + o.off + " · checksums: external</div>";
-    if (!S.defsEdit) h += "<div class='warnbox'>Read-only: enable <b>editing</b> above to change values. This editor does not seal checksums — the file must be sealed with the family's own tool.</div>";
+      " · " + esc(o.units || "-") + " · współcz. " + o.corr + " · przes. " + o.off + " · sumy kontrolne: zewnętrzne</div>";
+    if (!S.defsEdit) h += "<div class='warnbox'>Tylko do odczytu: żeby zmieniać wartości, włącz <b>edycję</b> powyżej. Ten edytor nie pieczętuje sum kontrolnych — plik trzeba zapieczętować narzędziem właściwym dla tej rodziny.</div>";
     h += "<table class='grid'><thead><tr><th class='corner'>Y \\ X</th>";
     for (var c2 = 0; c2 < nx; c2++) h += "<th>" + (xs ? fmtVal(xs[c2]) : c2) + "</th>";
     h += "</tr></thead><tbody>";
@@ -3302,59 +3523,71 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
 
   /* ----------------------------------------------------------- checksums -- */
   function renderChecksums() {
-    if (!S.buf) { $("#ckBody").innerHTML = "<div class='legend'>Open a file first.</div>"; return; }
+    if (!S.buf) { $("#ckBody").innerHTML = "<div class='legend'>Najpierw wczytaj plik.</div>"; return; }
     var h = "";
     if (!S.lay.complete) {
-      h = "<div class='warnbox'>The checksum block layout of this image is incomplete — it arrived unsealed (bench image with verification off). Edits cannot be re-sealed for it.</div>";
+      h = "<div class='warnbox'>Układ bloków sum kontrolnych tego pliku jest niepełny — przyszedł niezapieczętowany (plik stołowy z wyłączoną weryfikacją). Zmian nie da się w nim ponownie zapieczętować.</div>";
     } else {
       var bad = MM.verify(S.buf, S.lay);
       var badMap = {}; bad.forEach(function (b) { badMap[b.end] = b; });
       var ckv = MM.ckVerifyHits(S.buf);
-      var ckState = ckv.length ? (ckv.every(function (x) { return x.state === "deleted"; }) ? "deleted" : (ckv.every(function (x) { return x.state === "active"; }) ? "active" : "mixed")) : "not found";
-      h = "<div class='row' style='margin-bottom:8px'><span class='tag " + (ckState === "deleted" ? "warn" : (ckState === "active" ? "ok" : "dim")) + "'>boot verify " + ckState + "</span>" +
+      var ckState = ckv.length ? (ckv.every(function (x) { return x.state === "deleted"; }) ? "deleted" : (ckv.every(function (x) { return x.state === "active"; }) ? "active" : "mixed")) : "nie znaleziono";
+      h = "<div class='row' style='margin-bottom:8px'><span class='tag " + (ckState === "deleted" ? "warn" : (ckState === "active" ? "ok" : "dim")) + "'>weryfikacja startowa " + stateLabel(ckState) + "</span>" +
         "<span class='spacer'></span>" +
-        (ckv.length ? "<button id='ckDel' class='ghost small'" + (ckState === "deleted" ? " disabled" : "") + ">Delete boot verify</button>" +
-                      "<button id='ckRes' class='ghost small'" + (ckState === "active" ? " disabled" : "") + ">Restore boot verify</button>" : "") +
-        "<button id='ckReseal' class='blue'>Re-seal now</button></div>" +
-        "<div class='legend' style='margin-bottom:8px'>Deleting the boot verify lets the ECU boot with stale block checksums (bench/competition flashing). It changes code in block 1, so re-seal afterwards if you can.</div>" +
-        (bad.length ? bad.length + " bad block(s)" : "all blocks OK") + "</span>" +
-        "<table class='plain'><thead><tr><th>Block end</th><th>Stored</th><th>Computed</th><th>State</th></tr></thead><tbody>";
+        (ckv.length ? "<button id='ckDel' class='ghost small'" + (ckState === "deleted" ? " disabled" : "") + ">Usuń weryfikację startową</button>" +
+                      "<button id='ckRes' class='ghost small'" + (ckState === "active" ? " disabled" : "") + ">Przywróć weryfikację startową</button>" : "") +
+        "<button id='ckReseal' class='blue'>Zapieczętuj teraz</button></div>" +
+        "<div class='legend' style='margin-bottom:8px'>Usunięcie weryfikacji startowej pozwala sterownikowi wystartować z nieaktualnymi sumami bloków (wgrywanie na stole / sportowe). Zmienia kod w bloku 1, więc jeśli możesz, zapieczętuj potem ponownie.</div>" +
+        (bad.length ? bad.length + " wadliwych bloków" : "wszystkie bloki OK") + "</span>" +
+        "<table class='plain'><thead><tr><th>Koniec bloku</th><th>Zapisana</th><th>Obliczona</th><th>Stan</th></tr></thead><tbody>";
       S.lay.blocks.slice().sort(function (a, b) { return a.end - b.end; }).forEach(function (b) {
         var hh = MM.hashBlock(S.buf, b.end, b.skips), st = [S.buf[b.end - 4] | (S.buf[b.end - 3] << 8), S.buf[b.end - 2] | (S.buf[b.end - 1] << 8)];
         var ok = hh[0] === st[0] && hh[1] === st[1];
         h += "<tr><td class='mono'>" + hex(b.end) + "</td><td class='mono'>" + st[0].toString(16) + ":" + st[1].toString(16) + "</td>" +
-          "<td class='mono'>" + hh[0].toString(16) + ":" + hh[1].toString(16) + "</td><td>" + (ok ? "<span class='tag ok'>OK</span>" : "<span class='tag bad'>STALE</span>") + "</td></tr>";
+          "<td class='mono'>" + hh[0].toString(16) + ":" + hh[1].toString(16) + "</td><td>" + (ok ? "<span class='tag ok'>OK</span>" : "<span class='tag bad'>NIEAKTUALNA</span>") + "</td></tr>";
       });
       h += "</tbody></table>";
     }
     $("#ckBody").innerHTML = h;
     if ($("#ckDel")) $("#ckDel").onclick = function () {
-      pushUndo("delete boot verify");
+      pushUndo("usunięcie weryfikacji startowej");
       var r = MM.ckVerifySet(S.buf, true);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("boot checksum verify deleted at " + r.changed + " site(s)", "ok");
+      log("weryfikacja sumy startowej usunięta pod " + r.changed + " miejscach", "ok");
       updateBadges(); renderChecksums();
     };
     if ($("#ckRes")) $("#ckRes").onclick = function () {
-      pushUndo("restore boot verify");
+      pushUndo("przywrócenie weryfikacji startowej");
       var r = MM.ckVerifySet(S.buf, false);
       if (S.lay.complete) MM.reseal(S.buf, S.lay);
-      log("boot checksum verify restored at " + r.changed + " site(s)", "ok");
+      log("weryfikacja sumy startowej przywrócona pod " + r.changed + " miejscach", "ok");
       updateBadges(); renderChecksums();
     };
     if ($("#ckReseal")) $("#ckReseal").onclick = function () {
       var n = MM.reseal(S.buf, S.lay);
-      log("checksums re-sealed (" + n + " changed)", "ok"); updateBadges(); renderChecksums();
+      log("sumy kontrolne zapieczętowane ponownie (" + n + " zmienionych)", "ok"); updateBadges(); renderChecksums();
     };
   }
 
   /* ------------------------------------------------------------- actions -- */
+  $("#btnLogCopy").onclick = function () {
+    var txt = $("#log").textContent || "";
+    if (!txt.trim()) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        function () { log("dziennik skopiowany do schowka", "ok"); },
+        function () { log("nie udało się skopiować dziennika", "err"); }
+      );
+    } else {
+      log("schowek niedostępny w tej przeglądarce", "err");
+    }
+  };
   $("#btnReset").onclick = function () {
     if (!S.orig) return;
-    pushUndo("reset to original");
+    pushUndo("przywrócono oryginał");
     S.buf = S.orig.slice(0); S.info = MM.analyze(S.buf, S.lay);
     S.maps = locateMaps(); S.sel = null; S.s1.applied = false; S.undoForMap = null;
-    log("reset to the file as loaded"); updateBadges(); renderAll(); renderMaps();
+    log("przywróć plik w stanie wczytanym"); updateBadges(); renderAll(); renderMaps();
   };
 
   function pushUndo(label) {
@@ -3404,7 +3637,7 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    log("downloaded " + name, "ok");
+    log("downwczytano " + name, "ok");
     updateBadges();
   };
 
@@ -3412,6 +3645,328 @@ window.EDC_ENGINES=[["AAT","EDC15M","VE","2461","5","492","81.0","95.5","19.0","
   $("#cbFilter").onchange = function (e) { S.cbFilter = e.target.value; renderMaps(); };
   $("#srcFilter").onchange = function (e) { S.srcFilter = e.target.value; renderMaps(); };
   $("#dtcSearch").oninput = function (e) { S.dtcFilter = e.target.value; renderDtc(); };
+
+  /* =================================================================== wsad ==
+   * Operacje na wielu plikach naraz — odpowiednik komend `index` i `batch`
+   * z CLI, których interfejs wcześniej nie udostępniał. Wszystko liczy się
+   * w przeglądarce; pliki wychodzą z powrotem jako archiwum ZIP.
+   * ========================================================================= */
+
+  var B = { files: [], busy: false, countMaps: false };
+
+  /* --- ZIP (tylko metoda "store") + CRC32, bez zależności zewnętrznych --- */
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(buf) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(str) {
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+  function zipStore(entries) {
+    // entries: [{ name: string, data: Uint8Array }]
+    var parts = [], central = [], offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() / 2) & 31);
+    var dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+    entries.forEach(function (e) {
+      var name = utf8(e.name), data = e.data, crc = crc32(data);
+      var lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034B50, true);
+      dv.setUint16(4, 20, true);            // wersja
+      dv.setUint16(6, 0x0800, true);        // flaga: nazwy w UTF-8
+      dv.setUint16(8, 0, true);             // metoda: store
+      dv.setUint16(10, dosTime, true);
+      dv.setUint16(12, dosDate, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, name.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+
+      var ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(name, 46);
+      central.push(ch);
+
+      offset += lh.length + data.length;
+    });
+
+    var cdSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [eocd]), { type: "application/zip" });
+  }
+
+  function saveBlob(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  /* --- identyfikacja pojedynczego pliku, bez dotykania stanu glownego --- */
+  function locateIn(buf) {
+    try {
+      return window.EDC_LOCATOR.locate(buf, [[0x8000, buf.length - 16]],
+        window.EDC_REFSIG, window.EDC_CATALOG, {}).filter(function (m) { return !m.hidden; });
+    } catch (e) { return []; }
+  }
+
+  function inspect(name, buf) {
+    var part = partGuess(buf, name) || "";
+    var fam = familyOfPart(part);
+    var isP = buf.length === MM.IMAGE_SIZE && fam === "EDC15P";
+    var r = {
+      name: name, buf: buf, size: buf.length, part: part, family: fam, isEdc15p: isP,
+      sw: "", blocks: 0, bad: -1, layout: "", hook: "", immo: "", ckv: "", maps: null, ready: false, note: ""
+    };
+    if (!isP) { r.note = fam === "unknown" ? "nieobsługiwana rodzina" : fam; return r; }
+    try {
+      var lay = MM.derive(buf), inf = MM.analyze(buf, lay);
+      r.lay = lay; r.sw = inf.sw || "";
+      if (!r.part && inf.part) r.part = inf.part;
+      r.blocks = lay.complete ? lay.blocks.length : 0;
+      r.layout = lay.complete ? (lay.family || lay.source || "odtworzony") : "niepełny";
+      r.bad = lay.complete ? MM.verify(buf, lay).length : -1;
+      r.hook = inf.hook ? (inf.hook.patched ? "zainstalowana" : "dostępna") : "brak";
+      var im = MM.immoHits(buf);
+      r.immo = im.length ? im.map(function (x) { return x.state; }).join("/") : "nie znaleziono";
+      var cv = MM.ckVerifyHits(buf);
+      var ckdel = cv.some(function (x) { return x.state === "deleted"; });
+      r.ckv = cv.length ? (ckdel ? "usunięta" : "aktywna") : "nie znaleziono";
+      r.ready = (lay.complete && r.bad === 0) || ckdel;
+      if (B.countMaps) r.maps = locateIn(buf).length;
+    } catch (e) { r.note = "błąd analizy: " + e.message; }
+    return r;
+  }
+
+  /* --- wczytanie wielu plikow --- */
+  function readMany(fileList) {
+    var files = Array.prototype.slice.call(fileList).filter(function (f) { return /\.bin$/i.test(f.name); });
+    if (!files.length) { log("wsad: nie wskazano żadnego pliku .bin", "err"); return; }
+    B.busy = true; renderBatch();
+    var done = 0, out = [];
+    files.forEach(function (f, idx) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        out[idx] = inspect(f.name, new Uint8Array(fr.result));
+        if (++done === files.length) {
+          B.files = B.files.concat(out.filter(Boolean));
+          B.busy = false;
+          log("wsad: wczytano " + files.length + " " + plural(files.length, "plik", "pliki", "plików") +
+            " (razem " + B.files.length + ")", "ok");
+          renderBatch();
+        }
+      };
+      fr.onerror = function () {
+        if (++done === files.length) { B.files = B.files.concat(out.filter(Boolean)); B.busy = false; renderBatch(); }
+      };
+      fr.readAsArrayBuffer(f);
+    });
+  }
+
+  var BATCH_COLS = ["Plik", "Numer", "SW", "Rodzina", "Rozmiar", "Układ sum", "Złe bloki",
+                    "Zaczep multimapy", "Immobilizer", "Weryfikacja startowa", "Mapy", "Gotowość"];
+  function batchRow(r) {
+    return [r.name, r.part || "—", r.sw || "—", r.family, r.size + " B",
+            r.layout || "—", r.bad < 0 ? "—" : String(r.bad),
+            r.hook || "—", r.immo || "—", r.ckv || "—",
+            r.maps == null ? "—" : String(r.maps),
+            r.isEdc15p ? (r.ready ? "gotowy" : "nie") : (r.note || "—")];
+  }
+
+  function renderBatch() {
+    var h = "";
+
+    h += "<div class='card'><h2>Wczytaj pliki</h2>" +
+      "<div class='legend'>Wrzuć dowolną liczbę odczytów <code>.bin</code>. Każdy jest identyfikowany osobno; " +
+      "nic nie jest wysyłane poza przeglądarkę. Zakładka nie rusza pliku otwartego w pozostałych kartach.</div>" +
+      "<div class='row' style='margin-top:10px'>" +
+      "<button id='bPick' class='primary'>Wybierz pliki .bin</button>" +
+      "<label class='legend' style='margin-left:4px'><input type='checkbox' id='bCountMaps'" +
+      (B.countMaps ? " checked" : "") + "> policz mapy (wolniejsze)</label>" +
+      (B.files.length ? "<button id='bClear' class='ghost'>Wyczyść listę</button>" : "") +
+      (B.files.length ? "<button id='bCsv' class='ghost'>Eksportuj tabelę (CSV)</button>" : "") +
+      "<span class='spacer'></span>" +
+      "<span class='legend'>" + (B.busy ? "wczytywanie…" : B.files.length + " " + plural(B.files.length, "plik", "pliki", "plików") + " na liście") + "</span>" +
+      "</div>" +
+      "<input type='file' id='bFiles' accept='.bin,application/octet-stream' multiple class='hidden'>" +
+      "</div>";
+
+    if (!B.files.length) { $("#batchBody").innerHTML = h; bindBatch(); return; }
+
+    var ok = B.files.filter(function (r) { return r.isEdc15p; });
+    h += "<div class='card'><h2>Zestawienie</h2><div class='scroll'><table class='plain'><thead><tr>" +
+      BATCH_COLS.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") +
+      "</tr></thead><tbody>";
+    B.files.forEach(function (r) {
+      var cells = batchRow(r);
+      h += "<tr><td>" + esc(cells[0]) + "</td>";
+      for (var i = 1; i < cells.length - 1; i++) h += "<td class='mono'>" + esc(cells[i]) + "</td>";
+      h += "<td>" + (r.isEdc15p
+        ? "<span class='tag " + (r.ready ? "ok" : "warn") + "'>" + (r.ready ? "gotowy" : "nie") + "</span>"
+        : "<span class='tag dim'>" + esc(r.note || "—") + "</span>") + "</td></tr>";
+    });
+    h += "</tbody></table></div>" +
+      "<div class='legend' style='margin-top:6px'>„Gotowość” liczona jest tak samo jak kontrola przed wgraniem: " +
+      "sumy kontrolne zgodne w układzie pliku albo usunięta weryfikacja startowa.</div></div>";
+
+    h += "<div class='card'><h2>Operacje na wsadzie</h2>" +
+      (ok.length
+        ? "<div class='legend'>Zaznaczone operacje zostaną wykonane po kolei na każdym pliku EDC15P z listy " +
+          "(" + ok.length + " z " + B.files.length + "). Sumy kontrolne są pieczętowane po każdym pliku. " +
+          "Oryginały zostają nietknięte — wynik pobierzesz jako archiwum ZIP.</div>" +
+          "<div class='row' style='margin-top:10px'><label><input type='checkbox' id='bImmo'> wyłącz immobilizer</label></div>" +
+          "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='bSvrl'> ogranicznik obrotów</label>" +
+          "<label class='legend'>limit <input id='bSvrlRpm' size='6' value='4800'> obr/min</label></div>" +
+          "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='bIdle'> głęboki bieg jałowy</label>" +
+          "<label class='legend'>obr/min ≤ <input id='bIdleRpm' size='5' value='1000'></label>" +
+          "<label class='legend'>dawka IQ ≤ <input id='bIdleIq' size='5' value='15'></label></div>" +
+          "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='bFlut'> turbo choo</label>" +
+          "<label class='legend'>obr/min <input id='bFlutMin' size='5' value='1150'> – <input id='bFlutMax' size='5' value='3507'></label></div>" +
+          "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='bAir'> skaluj masę powietrza</label>" +
+          "<label class='legend'>o <input id='bAirPct' size='5' value='10'> %</label></div>" +
+          "<div class='row' style='margin-top:6px'><label><input type='checkbox' id='bCkDel'> usuń weryfikację startową</label></div>" +
+          "<div class='row' style='margin-top:10px'><button id='bRun' class='primary'>Wykonaj i pobierz ZIP</button>" +
+          "<span id='bInfo' class='legend'></span></div>" +
+          "<div class='warnbox' style='margin-top:10px'>Wsad nie pyta o potwierdzenie przy każdym pliku. " +
+          "Operacje emisyjne i immobilizer podlegają przepisom — sprawdź je przed wgraniem czegokolwiek.</div>"
+        : "<div class='warnbox'>Na liście nie ma żadnego pliku EDC15P 512 KB, więc nie ma czego przetwarzać.</div>") +
+      "</div>";
+
+    $("#batchBody").innerHTML = h;
+    bindBatch();
+  }
+
+  function bindBatch() {
+    var pick = $("#bPick"), inp = $("#bFiles");
+    if (pick && inp) {
+      pick.onclick = function () { inp.click(); };
+      inp.onchange = function (e) { if (e.target.files && e.target.files.length) readMany(e.target.files); inp.value = ""; };
+    }
+    if ($("#bCountMaps")) $("#bCountMaps").onchange = function (e) { B.countMaps = e.target.checked; };
+    if ($("#bClear")) $("#bClear").onclick = function () { B.files = []; renderBatch(); };
+    if ($("#bCsv")) $("#bCsv").onclick = function () {
+      var sep = ";";
+      var rows = [BATCH_COLS].concat(B.files.map(batchRow));
+      var csv = "\uFEFF" + rows.map(function (r) {
+        return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(sep);
+      }).join("\r\n");
+      saveBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "edc15p_zestawienie.csv");
+      log("wsad: zestawienie zapisane do CSV (" + B.files.length + " wierszy)", "ok");
+    };
+    if ($("#bRun")) $("#bRun").onclick = runBatch;
+  }
+
+  function numOf(id, dflt) {
+    var el = $(id);
+    if (!el) return dflt;
+    var v = parseFloat((el.value || "").replace(",", "."));
+    return isFinite(v) ? v : dflt;
+  }
+
+  function runBatch() {
+    var ops = [];
+    if ($("#bImmo").checked) ops.push("immo");
+    if ($("#bSvrl").checked) ops.push("svrl");
+    if ($("#bIdle").checked) ops.push("idle");
+    if ($("#bFlut").checked) ops.push("flutter");
+    if ($("#bAir").checked) ops.push("air");
+    if ($("#bCkDel").checked) ops.push("ckdel");
+    if (!ops.length) { log("wsad: nie zaznaczono żadnej operacji", "err"); return; }
+
+    var svrlRpm = numOf("#bSvrlRpm", 4800);
+    var idleRpm = numOf("#bIdleRpm", 1000), idleIq = numOf("#bIdleIq", 15);
+    var fMin = numOf("#bFlutMin", 1150), fMax = numOf("#bFlutMax", 3507);
+    var airPct = numOf("#bAirPct", 10);
+
+    var entries = [], okCount = 0, failCount = 0;
+    B.files.forEach(function (r) {
+      if (!r.isEdc15p) return;
+      var buf = r.buf.slice(0), applied = [];
+      try {
+        var lay = MM.derive(buf);
+        var maps = null;
+        var needMaps = function () { if (maps == null) maps = locateIn(buf); return maps; };
+
+        if (ops.indexOf("immo") >= 0) {
+          var im = MM.immoSet(buf, true);
+          applied.push("immo " + im.changed + "/" + im.records);
+        }
+        if (ops.indexOf("svrl") >= 0) {
+          var sv = EDC_TUNING.setSvrl(buf, svrlRpm);
+          applied.push(sv.sites ? "svrl " + sv.rpm : "svrl brak");
+        }
+        if (ops.indexOf("idle") >= 0) {
+          var di = EDC_TUNING.deepIdle(buf, needMaps(), idleRpm, idleIq);
+          applied.push(di.maps ? "bieg jałowy " + di.cells : "bieg jałowy brak N75");
+        }
+        if (ops.indexOf("flutter") >= 0) {
+          var fl = EDC_TUNING.vntFlutter(buf, needMaps(), fMin, fMax);
+          applied.push(fl.maps ? "turbo choo " + fl.cells : "turbo choo brak N75");
+        }
+        if (ops.indexOf("air") >= 0) {
+          var am = EDC_TUNING.scaleAirMass(buf, needMaps(), airPct);
+          applied.push(am.maps ? "masa powietrza " + am.changed : "masa powietrza brak map");
+        }
+        if (ops.indexOf("ckdel") >= 0) {
+          var cd = MM.ckVerifySet(buf, true);
+          applied.push(cd.sites ? "weryfikacja startowa usunięta" : "brak weryfikacji startowej");
+        }
+        if (lay.complete) MM.reseal(buf, lay);
+
+        entries.push({ name: r.name.replace(/\.bin$/i, "") + "_wsad.bin", data: buf });
+        okCount++;
+        log("wsad · " + r.name + ": " + applied.join(", "), "ok");
+      } catch (e) {
+        failCount++;
+        log("wsad · " + r.name + ": błąd — " + e.message, "err");
+      }
+    });
+
+    if (!entries.length) { log("wsad: nic nie zostało zapisane", "err"); return; }
+    saveBlob(zipStore(entries), "edc15p_wsad_" + entries.length + "_plikow.zip");
+    $("#bInfo").textContent = okCount + " przetworzonych" + (failCount ? ", " + failCount + " błędnych" : "");
+    log("wsad: gotowe — " + okCount + " " + plural(okCount, "plik", "pliki", "plików") + " w archiwum" +
+        (failCount ? ", " + failCount + " pominiętych" : ""), "hi");
+  }
+
 })();
 </script>
 </body>

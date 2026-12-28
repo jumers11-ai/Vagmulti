@@ -1,5 +1,7 @@
 # EDC15P Web
 
+**Interfejs po polsku, motyw AMOLED.**
+
 **EDC15P (VAG, Bosch) tuning suite that runs entirely in your browser.** No upload,
 no server, no account: open `index.html`, drop a 512 KB flash image, edit.
 
@@ -34,6 +36,7 @@ node src\edc15p.js idlevnt  in.bin out.bin
 | Multimap | 2/3-map switch with gauge toggle, EEPROM persistence, VIN lock removal, codeblock clone |
 | DTC | captured tables for three SWs + value-located scan (high/review/discovered) with disable |
 | Tools | smoke limiters, EGR off, MAP sensor 3/4/6 bar, rev limiter (SVRL), deep idle, turbo choo, MAF/airmass scaling, codeblock sync, immobiliser, calculators |
+| Wsad | identyfikacja wielu plików naraz (CSV) i operacje wsadowe z pobraniem ZIP |
 | Compare | byte/map diff against a reference |
 | Defs | .edcdef definition packs (Simos18, BMW EDC15M) - read-only by default, **no checksum sealing** |
 | Checksums | per-block verify/reseal, boot checksum-verify delete/restore |
