@@ -1,0 +1,23 @@
+# Gradle / Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Private test corpus (see tests/README.md) - never commit ECU reads
+originals/
+*.bin
+
+# Editors / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
