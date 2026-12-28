@@ -1,4 +1,4 @@
-# EDC15P Web - Android build
+# ECU tuner - kompilacja na Androida
 
 An offline WebView shell around the same single-file suite that lives at the repo
 root (`index.html`). The page is copied into `app/src/main/assets/webapp/` at build
@@ -34,7 +34,7 @@ cp ../index.html app/src/main/assets/webapp/index.html
 ## Build in CI
 
 `.github/workflows/android.yml` builds the debug APK on every push to `main`
-and on `workflow_dispatch`, and uploads it as the `edc15p-web-apk` artifact.
+and on `workflow_dispatch`, and uploads it as the `ecu-tuner-apk` artifact.
 Pushing a `v*` tag additionally attaches the APK to a GitHub release.
 
 ## Release signing

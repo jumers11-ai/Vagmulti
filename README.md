@@ -1,4 +1,4 @@
-# EDC15P Web
+# ECU tuner
 
 **Interfejs po polsku, motyw AMOLED.**
 
@@ -51,7 +51,7 @@ No permissions, no network, `androidx.webkit` as the only dependency; the `.bin`
 goes in and out through the system file picker.
 
 CI builds the debug APK on every push to `main` ([`.github/workflows/android.yml`](.github/workflows/android.yml))
-and uploads it as the `edc15p-web-apk` artifact; a `v*` tag also attaches it to a release.
+and uploads it as the `ecu-tuner-apk` artifact; a `v*` tag also attaches it to a release.
 
 ## Verification status
 

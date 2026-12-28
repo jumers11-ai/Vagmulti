@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EDC15P Web"
+rootProject.name = "ECU tuner"
 include ':app'
