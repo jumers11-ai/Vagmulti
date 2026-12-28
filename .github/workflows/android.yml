@@ -81,6 +81,37 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Publish APK to the apk branch
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          APK="${{ steps.apk.outputs.path }}"
+          WORK=$(mktemp -d)
+          cp "$APK" "$WORK/"
+          cd "$WORK"
+          cat > README.md <<EOF
+          # APK branch
+
+          Build output only - do not develop here. Replaced on every build of \`main\`.
+
+          | | |
+          |---|---|
+          | file | \`$(basename "$APK")\` |
+          | version | ${{ steps.apk.outputs.version }} |
+          | commit | ${GITHUB_SHA} |
+          | built | $(date -u '+%Y-%m-%d %H:%M UTC') |
+          | signing | debug key - allow unknown sources to install |
+          | sha256 | \`$(sha256sum "$(basename "$APK")" | cut -d' ' -f1)\` |
+          EOF
+          git init -q -b apk
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add -A
+          git commit -q -m "APK ${{ steps.apk.outputs.version }} from ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
+
       - name: Attach APK to release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
